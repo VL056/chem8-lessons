@@ -132,6 +132,8 @@ pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--lin
 .cell small{display:block;font-size:10px;color:var(--muted)}
 .cell .z{font-family:var(--f-mono);font-size:9px;color:var(--muted)}
 .cell.metal{background:var(--accent-soft)}
+.cell.nonmetal{background:#e3f2dc}
+@media (prefers-color-scheme: dark){.cell.nonmetal{background:#1f3324}}
 .cell.right{border-color:var(--ok);background:var(--ok-soft)}
 .cell.wrong{border-color:var(--bad);background:var(--bad-soft)}
 .cell.empty{border:none;background:none}
@@ -274,7 +276,7 @@ var CUSTOM = {
   var TASKS=[['Na',3,1,'натрий'],['O',2,6,'кислород'],['Cl',3,7,'хлор'],['C',2,4,'углерод'],['Al',3,3,'алюминий']];
   var box=$(mount);
   box.innerHTML='<h3>Мини-таблица Менделеева: периоды 1–3</h3>'+
-    '<p class="note">Голубым подсвечены металлы. Строки — периоды, столбцы — группы. Найди элемент по «адресу» и нажми на его клетку.</p>'+
+    '<p class="note">Как в твоей таблице Менделеева: голубые клетки — металлы, зелёные — неметаллы. Строки — периоды, столбцы — группы. Найди элемент по «адресу» и нажми на его клетку.</p>'+
     '<p class="task" aria-live="polite"></p><div class="ptable" role="group" aria-label="Периоды 1–3, группы I–VIII"></div><div></div>';
   var tbl=box.querySelector('.ptable'), task=box.querySelector('.task'), fb=box.lastChild;
   tbl.appendChild(el('span','hd',''));
@@ -285,7 +287,7 @@ var CUSTOM = {
     for(var g=1; g<=8; g++){
       var e=EL.filter(function(x){return x[3]===p && x[4]===g})[0];
       if(!e){tbl.appendChild(el('span','cell empty','')); continue}
-      var b=el('button','cell'+(e[5]?' metal':''),'<span><span class="z">'+e[0]+'</span><b>'+e[1]+'</b><small>'+e[2]+'</small></span>');
+      var b=el('button','cell'+(e[5]?' metal':' nonmetal'),'<span><span class="z">'+e[0]+'</span><b>'+e[1]+'</b><small>'+e[2]+'</small></span>');
       b.type='button'; b.setAttribute('aria-label',e[2]+', '+e[1]+', период '+p+', группа '+RN[g-1]);
       (function(e,b){ b.addEventListener('click',function(){pick(e,b)}) })(e,b);
       cells[e[1]]=b; tbl.appendChild(b);
