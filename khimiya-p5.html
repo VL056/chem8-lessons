@@ -135,6 +135,23 @@ pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--lin
 .formula{font-family:var(--f-mono)}
 .rule-list{margin:0;padding-left:20px;display:grid;gap:6px}
 .chip small{font-size:11px;color:var(--muted)}
+
+.anim{display:grid;gap:12px;border:1.5px solid var(--line);border-radius:10px;padding:14px}
+.anim .targets{display:flex;flex-wrap:wrap;gap:8px}
+.anim .targets .opt.cur{border-color:var(--accent);background:var(--accent-soft)}
+.anim .targets .opt.built{border-color:var(--ok)}
+.animstage{background:var(--bg);border-radius:10px;padding:6px}
+.animstage svg{width:100%;height:auto;display:block}
+.animstage .atom{transition:transform 1.5s cubic-bezier(.4,.1,.2,1)}
+.animstage .atom circle{stroke:#18233a;stroke-width:1.2}
+.animstage .ghost{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
+.animstage .flab{font-family:var(--f-mono);font-size:13px;fill:var(--ink)}
+.animstage .flab.right{opacity:0;transition:opacity .6s}
+.animstage.done .flab.right{opacity:1}
+.animstage .rowlab{font-size:11px;fill:var(--muted);font-family:var(--f-mono)}
+.animstage .arr{stroke:var(--muted);stroke-width:2}
+@media (prefers-reduced-motion:reduce){.animstage .atom{transition:none}}
+
 </style>
 
 <div class="wrap">
@@ -215,6 +232,7 @@ pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--lin
       <p>Важная ловушка: слово «кислород» может значить и <b>элемент</b> (вид атомов), и <b>простое вещество</b> (газ, которым мы дышим). Определяем по смыслу фразы.</p>
     </div>
     <div id="q-n3" hidden></div>
+    <div id="w3anim" hidden></div>
   </section>
 
   <section class="stage" id="s4">
@@ -294,6 +312,87 @@ pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--lin
   </section>
 </div>
 
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+/* Анимация реакции: атомы исходных веществ (верхний ряд) разбегаются и собираются в продукты (нижний ряд).
+   Самостоятельный модуль: window.ReactionAnim(mountElement, cfg, onWatched).
+   cfg = {title, note, reactions:[{name, left:[[коэф, "H<sub>2</sub>", ["H","H"]], ...], right:[...], note}]} */
+(function(){
+  var R={H:15,O:21,C:20,N:20,S:22,Cl:22,Mg:22,Cu:22,Zn:22,Fe:22,Na:22,Ca:23,P:22,Al:22,K:23,Mn:22};
+  var FILL={H:'#f4f4f4',O:'#e0483e',C:'#3a3a3a',N:'#3d6fe0',S:'#e8c930',Cl:'#5bc25b',Fe:'#b5651d',Na:'#9b6ad6',Mg:'#8fb8a8',Al:'#b8bec7',P:'#f08a24',Ca:'#d9d2b6',Cu:'#c87533',K:'#7d4fc4',Zn:'#8a9bb0',Mn:'#a05a8c'};
+  var DARK={C:1,Fe:1,Na:1,K:1,N:1,Mn:1};
+  var W=340;
+  function layout(side, y){
+    // side: [[coef, label, atoms]] -> {atoms:[{el,x,y}], labels:[{x,y,t}], plus:[x]}
+    var mols=[]; side.forEach(function(m, mi){ for(var c=0;c<m[0];c++) mols.push({atoms:m[2], label:m[1], first:c===0, coef:m[0], mi:mi}) });
+    var widths=mols.map(function(m){ return m.atoms.reduce(function(s,a){return s+R[a]*2-4},4) });
+    var gap=14, total=widths.reduce(function(s,w){return s+w},0)+gap*(mols.length-1), sc=Math.min(1,(W-20)/total);
+    var x=(W-total*sc)/2, out={atoms:[],labels:[],sc:sc};
+    mols.forEach(function(m,i){
+      var ax=x; m.atoms.forEach(function(a){ var r=R[a]*sc; out.atoms.push({el:a,x:ax+r,y:y,r:r}); ax+=r*2-4*sc });
+      out.labels.push({x:x+widths[i]*sc/2, y:y+38, t:m.label, show:m.first, mi:m.mi, coef:m.coef, span:widths[i]*sc});
+      x+=widths[i]*sc+gap*sc;
+    });
+    // одна подпись на группу одинаковых молекул: «2H₂»
+    var groups={}; out.labels.forEach(function(l){ (groups[l.mi]=groups[l.mi]||[]).push(l) });
+    out.groupLabels=Object.keys(groups).map(function(k){ var g=groups[k], a=g[0], b=g[g.length-1];
+      return {x:(a.x+b.x)/2, y:a.y, t:(a.coef>1?a.coef:'')+a.t} });
+    return out;
+  }
+  window.ReactionAnim=function(box, cfg, onWatched){
+    var cur=0, watched={}, timers=[];
+    box.innerHTML='<div class="anim"><h3>'+cfg.title+'</h3><p class="note">'+cfg.note+'</p><div class="targets"></div>'+
+      '<div class="animstage"></div><div class="opts"><button class="btn primary" type="button">▶ Запустить реакцию</button><button class="btn" type="button">↺ Сначала</button></div><div class="animnote"></div></div>';
+    var tW=box.querySelector('.targets'), stage=box.querySelector('.animstage'), play=box.querySelectorAll('.btn')[0], reset=box.querySelectorAll('.btn')[1], note=box.querySelector('.animnote');
+    cfg.reactions.forEach(function(r,i){ var b=document.createElement('button'); b.className='opt'; b.type='button'; b.innerHTML=r.name;
+      b.addEventListener('click',function(){cur=i; draw()}); tW.appendChild(b) });
+    var L, Rt, nodes;
+    function clear(){ timers.forEach(clearTimeout); timers=[] }
+    function draw(){
+      clear(); var r=cfg.reactions[cur];
+      tW.querySelectorAll('.opt').forEach(function(b,i){b.classList.toggle('cur',i===cur); b.classList.toggle('built',!!watched[i])});
+      L=layout(r.left, 62); Rt=layout(r.right, 182);
+      var svg='<svg viewBox="0 0 '+W+' 236" role="img" aria-label="Анимация реакции">';
+      svg+='<text x="8" y="24" class="rowlab">было</text><text x="8" y="152" class="rowlab">стало</text>';
+      svg+='<path d="M170 110 v30 m-7 -8 l7 9 l7 -9" class="arr" fill="none"/>';
+      L.groupLabels.forEach(function(l){ svg+='<text class="flab left" x="'+l.x+'" y="'+l.y+'" text-anchor="middle">'+l.t+'</text>' });
+      Rt.groupLabels.forEach(function(l){ svg+='<text class="flab right" x="'+l.x+'" y="'+l.y+'" text-anchor="middle">'+l.t+'</text>' });
+      Rt.atoms.forEach(function(a){ svg+='<circle class="ghost" cx="'+a.x+'" cy="'+a.y+'" r="'+a.r+'"/>' });
+      L.atoms.forEach(function(a,i){
+        svg+='<g class="atom" data-i="'+i+'" style="transform:translate('+a.x+'px,'+a.y+'px)"><circle r="'+a.r+'" fill="'+FILL[a.el]+'"/>'+
+             '<text text-anchor="middle" dy="0.35em" font-size="'+Math.max(8,a.r*0.95)+'" fill="'+(DARK[a.el]?'#fff':'#18233a')+'">'+a.el+'</text></g>';
+      });
+      svg+='</svg>';
+      stage.innerHTML=svg; stage.classList.remove('done'); note.className='animnote'; note.innerHTML='';
+      nodes=[].slice.call(stage.querySelectorAll('.atom'));
+      play.disabled=false;
+    }
+    function go(){
+      var r=cfg.reactions[cur]; play.disabled=true; clear();
+      // сопоставляем атомы слева и справа по элементу, по порядку
+      var used={}, target=[];
+      L.atoms.forEach(function(a){ var k=a.el; used[k]=used[k]||0; var list=Rt.atoms.filter(function(b){return b.el===k}); target.push(list[used[k]++]) });
+      // 1) молекулы «распадаются»: атомы чуть разлетаются
+      nodes.forEach(function(n,i){ var a=L.atoms[i], dx=(i%2?1:-1)*(6+Math.random()*10), dy=18+Math.random()*18;
+        n.style.transform='translate('+(a.x+dx)+'px,'+(a.y+dy)+'px)' });
+      timers.push(setTimeout(function(){
+        // 2) атомы летят на места в новых молекулах
+        nodes.forEach(function(n,i){ var t=target[i]; if(!t) return; n.style.transform='translate('+t.x+'px,'+t.y+'px)';
+          var c=n.querySelector('circle'); c.setAttribute('r', t.r) });
+      }, 700));
+      timers.push(setTimeout(function(){
+        stage.classList.add('done'); watched[cur]=1; tW.querySelectorAll('.opt')[cur].classList.add('built');
+        note.className='fb ok'; note.innerHTML='<span class="tag">Что произошло</span>'+r.note+' Атомов каждого вида до и после — поровну: они не исчезли, а перестроились.';
+        if(onWatched) onWatched(Object.keys(watched).length);
+      }, 2400));
+    }
+    play.addEventListener('click',go); reset.addEventListener('click',draw);
+    draw();
+    return {watched:function(){return Object.keys(watched).length}, total:cfg.reactions.length};
+  };
+})();
+
+</script>
 <script>
 (function(){
   var stats = {}, errs = [], mood = null;
@@ -385,7 +484,7 @@ pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--lin
     options:[{t:'сложное',ok:true},{t:'простое'},{t:'смесь двух газов'}],
     hint:'Сколько разных элементов в составе молекулы?',
     why:'Верно, сложное: в составе два элемента, углерод и кислород. И это не смесь: все атомы связаны в одну молекулу.',
-    explain:'Два разных элемента — значит, вещество сложное. Смесь — это когда разные вещества просто перемешаны, а здесь атомы соединены в одну молекулу.', errType:'понятие', err:'простые и сложные вещества'});
+    explain:'Два разных элемента — значит, вещество сложное. Смесь — это когда разные вещества просто перемешаны, а здесь атомы соединены в одну молекулу.', errType:'понятие', err:'простые и сложные вещества'}, function(){reveal('w3anim')});
 
   // 4. Сортировка
   var items=[['кислород','атомы кислорода','p'],['вода','водород + кислород','s'],['железо','атомы железа','p'],['углекислый газ','углерод + кислород','s'],['водород','атомы водорода','p'],['поваренная соль','натрий + хлор','s'],['медь','атомы меди','p'],['сахар','углерод + водород + кислород','s'],['озон','атомы кислорода','p'],['аммиак','азот + водород','s']];
@@ -552,6 +651,8 @@ pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--lin
     this.textContent='Пауза'; iv=setInterval(function(){ if(left>0){left--; draw()} else {clearInterval(iv); iv=null} },1000);
   });
   draw(); update();
+  ReactionAnim(document.getElementById('w3anim'), {"title": "🎬 Посмотри, как атомы перестраиваются", "note": "Выбери реакцию и нажми «▶ Запустить реакцию». Следи за атомами: они не исчезают, а перестраиваются.", "reactions": [{"name": "2H₂ + O₂ → 2H₂O", "left": [[2, "H₂", ["H", "H"]], [1, "O₂", ["O", "O"]]], "right": [[2, "H₂O", ["H", "O", "H"]]], "note": "Молекулы водорода и кислорода распались на атомы, а атомы собрались в две молекулы воды."}, {"name": "C + O₂ → CO₂", "left": [[1, "C", ["C"]], [1, "O₂", ["O", "O"]]], "right": [[1, "CO₂", ["O", "C", "O"]]], "note": "Атом углерода соединился с двумя атомами кислорода — получился углекислый газ."}]});
+  try{ if(window.Telegram&&Telegram.WebApp){ Telegram.WebApp.ready(); Telegram.WebApp.expand(); } }catch(e){}
 })();
 </script>
 </body></html>
