@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>Химия 8: §8 Валентность</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column "lab notebook" — a sticky stage rail (6 stages = 35 min), cards for each stage, element-tile motif from the periodic table */
+:root{
+  --bg:#f3f6fa; --paper:#ffffff; --ink:#18233a; --muted:#5b6780; --line:#d9e0ea;
+  --accent:#1f5fbf; --accent-soft:#e3ecfa; --copper:#b8632e;
+  --ok:#1d7a4a; --ok-soft:#e2f3ea; --warn:#a86a00; --warn-soft:#fbf0d9; --bad:#b0342c; --bad-soft:#f9e3e1;
+  --f-display:"Unbounded", "Manrope", system-ui, sans-serif;
+  --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1522; --paper:#171f30; --ink:#e6ebf4; --muted:#9aa6bd; --line:#2a3550;
+  --accent:#7fb0ff; --accent-soft:#1d2c4a; --copper:#e39a68;
+  --ok:#5fd394; --ok-soft:#163327; --warn:#f0c05a; --warn-soft:#3a2f14; --bad:#ff8a80; --bad-soft:#3d1f1d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1522; --paper:#171f30; --ink:#e6ebf4; --muted:#9aa6bd; --line:#2a3550;
+  --accent:#7fb0ff; --accent-soft:#1d2c4a; --copper:#e39a68;
+  --ok:#5fd394; --ok-soft:#163327; --warn:#f0c05a; --warn-soft:#3a2f14; --bad:#ff8a80; --bad-soft:#3d1f1d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px;display:grid;gap:20px}
+header.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.tile{width:84px;height:84px;border:2px solid var(--ink);border-radius:6px;display:grid;grid-template-rows:auto 1fr auto;padding:6px 8px;background:var(--paper);flex:none}
+.tile .n{font-family:var(--f-mono);font-size:12px;text-align:right;color:var(--muted)}
+.tile .s{font-family:var(--f-display);font-weight:700;font-size:28px;line-height:1;color:var(--accent)}
+.tile .l{font-family:var(--f-mono);font-size:10px;color:var(--muted)}
+.ttl{min-width:0;flex:1}
+h1{font-family:var(--f-display);font-size:clamp(20px,4.6vw,28px);line-height:1.2;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:14px}
+.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;gap:6px;overflow-x:auto;align-items:center}
+.rail a{flex:none;text-decoration:none;color:var(--muted);font-size:13px;padding:6px 10px;border-radius:6px;font-family:var(--f-mono);white-space:nowrap}
+.rail a.done{color:var(--ok)}
+.rail a:hover,.rail a:focus-visible{background:var(--accent-soft);color:var(--ink)}
+.timer{margin-left:auto;flex:none;display:flex;gap:6px;align-items:center;font-family:var(--f-mono);font-size:13px}
+section.stage{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:16px;scroll-margin-top:72px}
+.stage-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.stage-h .min{font-family:var(--f-mono);font-size:12px;color:var(--copper);letter-spacing:.04em;text-transform:uppercase}
+h2{font-family:var(--f-display);font-size:19px;margin:0;font-weight:500}
+h3{font-size:16px;margin:0}
+p{margin:0}
+.say{border-left:3px solid var(--accent);padding:2px 0 2px 14px;display:grid;gap:8px}
+.def{background:var(--accent-soft);border-radius:8px;padding:12px 14px}
+.def b{color:var(--accent)}
+.note{font-size:13px;color:var(--muted)}
+.q{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:14px}
+.q .qt{font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer}
+.opt,.btn{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 14px;font-size:15px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:focus-visible,.btn:focus-visible,.chip:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600}
+.fb{border-radius:8px;padding:10px 12px;font-size:15px}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.hint{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.fb.explain{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.tag{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:2px;color:var(--muted)}
+.mood{display:flex;gap:8px;flex-wrap:wrap}
+.mood .opt{min-width:48px;text-align:center}
+.mood .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+figure{margin:0;display:grid;gap:8px}
+figure svg{width:100%;height:auto;max-width:100%;display:block}
+figcaption{font-size:14px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{perspective:600px;height:110px;border:none;background:none;padding:0}
+.card .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;padding:8px;text-align:center;font-size:14px;color:var(--ink)}
+.card .f{background:var(--paper);font-weight:700}
+.card .b{background:var(--accent-soft);transform:rotateY(180deg);font-size:13px}
+.sorter{display:grid;gap:12px}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:15px;display:inline-flex;gap:6px;align-items:center}
+.chip .lab{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.chip.t{border-color:var(--copper)}
+.chip.v{border-color:var(--accent)}
+.chip.right{background:var(--ok-soft);border-color:var(--ok)}
+.chip.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.lab-bench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sample{border:1.5px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;min-width:0}
+.sample h3{font-family:var(--f-mono);font-size:14px}
+.obs{font-size:14px;min-height:3em;color:var(--ink)}
+.obs.empty{color:var(--muted)}
+.tests{display:flex;flex-wrap:wrap;gap:8px}
+textarea{width:100%;min-height:80px;font:inherit;padding:10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.safety{border:1.5px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:12px 14px;display:grid;gap:6px}
+.safety ol{margin:0;padding-left:20px}
+.lights{display:grid;gap:10px}
+.light-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px}
+.light-row span{min-width:0;flex:1 1 220px}
+.light-row .opts .opt{padding:6px 10px;font-size:13px}
+.light-row .opt.sel-g{background:var(--ok-soft);border-color:var(--ok)}
+.light-row .opt.sel-y{background:var(--warn-soft);border-color:var(--warn)}
+.light-row .opt.sel-r{background:var(--bad-soft);border-color:var(--bad)}
+.progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pbox{border-radius:8px;padding:10px;text-align:center}
+.pbox b{display:block;font-family:var(--f-display);font-size:24px;font-variant-numeric:tabular-nums}
+.pbox.g{background:var(--ok-soft)}.pbox.y{background:var(--warn-soft)}.pbox.r{background:var(--bad-soft)}
+.pbox span{font-size:12px;color:var(--muted)}
+ul.hw{margin:0;padding-left:20px;display:grid;gap:6px}
+pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--f-mono);font-size:13px;margin:0;overflow-x:auto}
+@media (max-width:520px){.lab-bench{grid-template-columns:minmax(0,1fr)}.progress{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.card .in{transition:none}html{scroll-behavior:auto}}
+</style>
+
+</head><body>
+<style>
+.rule-list{margin:0;padding-left:20px;display:grid;gap:6px}
+.formula{font-family:var(--f-mono)}
+.chip small{font-size:11px;color:var(--muted)}
+
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-3px;margin-right:4px}
+.dot.H{background:#f4f4f4}.dot.O{background:#e0483e}.dot.C{background:#3a3a3a}.dot.N{background:#3d6fe0}.dot.S{background:#e8c930}.dot.Cl{background:#5bc25b}.dot.Fe{background:#b5651d}.dot.Na{background:#9b6ad6}.dot.Mg{background:#8fb8a8}.dot.Al{background:#b8bec7}.dot.P{background:#f08a24}.dot.Ca{background:#d9d2b6}.dot.Cu{background:#c87533}.dot.K{background:#7d4fc4}.dot.Zn{background:#8a9bb0}
+.builder{display:grid;gap:12px;border:1.5px solid var(--line);border-radius:10px;padding:14px}
+.targets{display:flex;flex-wrap:wrap;gap:8px}
+.targets .opt.cur{border-color:var(--accent);background:var(--accent-soft)}
+.targets .opt.built{border-color:var(--ok)}
+.counters{display:flex;flex-wrap:wrap;gap:10px}
+.counter{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.counter button{width:32px;height:32px;border-radius:6px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:18px;line-height:1}
+.counter b{min-width:1.4em;text-align:center;font-variant-numeric:tabular-nums}
+.big-formula{font-family:var(--f-mono);font-size:30px;text-align:center;padding:14px;background:var(--bg);border-radius:8px;min-height:64px}
+.eq{font-family:var(--f-mono);font-size:18px;background:var(--bg);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+
+.vt{width:100%;border-collapse:collapse;font-size:14px}
+.vt th,.vt td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.vt th{background:var(--bg);font-weight:600}
+.algo{display:grid;gap:6px;counter-reset:a}
+.algo div{background:var(--bg);border-radius:8px;padding:8px 10px}
+
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="tile" aria-hidden="true"><span class="n">§8</span><span class="s">IV</span><span class="l">с. 42–45</span></div>
+    <div class="ttl">
+      <h1>Валентность</h1>
+      <p class="sub">Занятие 4 · учебник Габриеляна, Остроумова, Сладкова, 8 класс, §8, с. 42–45</p>
+    </div>
+  </header>
+
+  <nav class="rail" aria-label="Этапы занятия">
+    <a href="#s1" data-st="s1">1 · Привет</a>
+    <a href="#s2" data-st="s2">2 · Разминка</a>
+    <a href="#s3" data-st="s3">3 · Новое</a>
+    <a href="#s4" data-st="s4">4 · Вместе</a>
+    <a href="#s5" data-st="s5">5 · Модели</a>
+    <a href="#s6" data-st="s6">6 · Итог</a>
+    <div class="timer"><span id="clock">35:00</span><button class="btn" id="timerBtn" type="button">Старт</button></div>
+  </nav>
+
+  <section class="stage" id="s1">
+    <div class="stage-h"><span class="min">3 минуты</span><h2>Привет! Как настрой?</h2></div>
+    <div class="say"><p>Привет! Мы умеем читать формулы. Но почему вода — H₂O, а не HO или H₃O? Сегодня разгадаем этот секрет.</p><p>Как ты себя чувствуешь сегодня, от 1 до 5?</p></div>
+    <div class="mood" id="mood" role="group" aria-label="Настрой от 1 до 5"></div>
+    <p id="moodFb" class="note" hidden></p>
+    <div id="q-riddle"></div>
+  </section>
+  <section class="stage" id="s2">
+    <div class="stage-h"><span class="min">5 минут</span><h2>Разминка: §7</h2></div>
+    <div class="say"><p>Вспомним формулы: индексы и коэффициенты. Три вопроса.</p></div>
+    <div id="q-r0"></div><div id="q-r1" hidden></div><div id="q-r2" hidden></div>
+  </section>
+  <section class="stage" id="s3">
+    <div class="stage-h"><span class="min">10 минут</span><h2>Новое: валентность</h2></div>
+    <div id="step0" class="say"><h3>Шаг 1. Что такое валентность</h3>
+<p>Атомы соединяются друг с другом не как попало, а в строгих соотношениях: HCl, H<sub>2</sub>O, NH<sub>3</sub>, CH<sub>4</sub>. Всё дело в валентности.</p>
+<div class="def"><b>Валентность</b> — свойство атомов химического элемента присоединять определённое число атомов других элементов.</div>
+<p>Валентность обозначают <b>римскими цифрами</b> над знаком: H<sup>I</sup>, O<sup>II</sup>. За единицу принята валентность водорода: <b>у водорода всегда I</b>, у <b>кислорода — II</b>.</p></div>
+    <div id="q-n0"></div>
+    <div id="step1" hidden class="say"><h3>Шаг 2. Определяем валентность по формуле</h3>
+<p>Если знаем валентность одного элемента, найдём и другого. Правило: <b>число единиц валентности у всех атомов одного элемента равно числу единиц валентности у всех атомов другого</b>.</p>
+<table class="vt"><tr><th>Формула</th><th>Рассуждаем</th><th>Ответ</th></tr>
+<tr><td>HCl</td><td>1 атом H · I = 1 → у одного Cl тоже 1</td><td>Cl — I</td></tr>
+<tr><td>H<sub>2</sub>O</td><td>2 атома H · I = 2 → у одного O тоже 2</td><td>O — II</td></tr>
+<tr><td>NH<sub>3</sub></td><td>3 · I = 3 → у N 3</td><td>N — III</td></tr>
+<tr><td>CH<sub>4</sub></td><td>4 · I = 4 → у C 4</td><td>C — IV</td></tr></table>
+<p>С кислородом так же: в CO<sub>2</sub> 2 атома O · II = 4 → углерод IV.</p></div>
+    <div id="q-n1" hidden></div>
+    <div id="step2" hidden class="say"><h3>Шаг 3. Составляем формулу по валентности</h3>
+<p>Знаем валентности — составим формулу. Пример: алюминий (III) и кислород (II).</p>
+<div class="algo">
+<div>1. Пишем знаки и валентности: Al<sup>III</sup> O<sup>II</sup></div>
+<div>2. Находим наименьшее общее кратное (НОК) валентностей: НОК(3, 2) = 6</div>
+<div>3. Делим НОК на каждую валентность: 6 : 3 = 2 (Al), 6 : 2 = 3 (O)</div>
+<div>4. Записываем индексы: <b>Al<sub>2</sub>O<sub>3</sub></b></div>
+</div>
+<p>Бывает <b>постоянная</b> валентность (H — I, O — II, Na — I, Mg — II, Al — III) и <b>переменная</b>: у железа II или III, у серы II, IV или VI. Переменную указывают в названии: оксид углерода (IV).</p></div>
+    <div id="q-n2" hidden></div>
+  </section>
+  <section class="stage" id="s4">
+    <div class="stage-h"><span class="min">8 минут</span><h2>Решаем вместе</h2></div>
+    <div id="w4"></div>
+    <div id="q-p0" hidden></div><div id="q-p1" hidden></div><div id="q-p2" hidden></div>
+    <div class="q" id="open1" hidden>
+      <span class="qt">Задание 5. Объясни своими словами, как составить формулу по валентностям.</span>
+      <textarea id="open1Txt" placeholder="Сначала…, потом…"></textarea>
+      <div class="opts"><button class="btn" type="button" id="open1Btn">Сравнить с образцом</button></div>
+      <div id="open1Fb"></div>
+    </div>
+  </section>
+  <section class="stage" id="s5">
+    <div class="stage-h"><span class="min">6 минут</span><h2>Конструктор: формула по валентности</h2></div>
+    <div class="say"><p><b>Цель.</b> Потренироваться составлять формулы по валентностям.</p><p><b>Что делать.</b> Выбери вещество. В скобках указана валентность. Найди НОК, поставь нужное число атомов и нажми «Проверить».</p></div>
+    <div id="w5"></div>
+    <div id="q-exp" hidden></div>
+    <div class="safety"><b>Дома: валентность из пластилина</b>
+<ol>
+<li>Слепи шарики-атомы и вставь в каждый столько зубочисток-«рук», какова валентность: H — 1, O — 2, N — 3, C — 4.</li>
+<li>Собери молекулы H<sub>2</sub>O, NH<sub>3</sub>, CH<sub>4</sub> так, чтобы свободных «рук» не осталось.</li>
+<li>Сфотографируй и пришли в чат. Зубочистки острые — аккуратно.</li>
+</ol></div>
+  </section>
+  <section class="stage" id="s6">
+    <div class="stage-h"><span class="min">3 минуты</span><h2>Итог и самостоятельная работа</h2></div>
+    <div class="say"><p>Объясни своими словами: что такое валентность? Одно-два предложения.</p></div>
+    <textarea id="ownWords" placeholder="Валентность — это…"></textarea>
+    <h3>Как получается? Светофор</h3>
+    <div class="lights" id="lights"></div>
+    <h3>Твой прогресс на этом занятии</h3>
+    <div class="progress">
+      <div class="pbox g"><b id="pG">0</b><span>сама, с первого раза</span></div>
+      <div class="pbox y"><b id="pY">0</b><span>с подсказкой</span></div>
+      <div class="pbox r"><b id="pR">0</b><span>разобрали вместе</span></div>
+    </div>
+    <p id="pNext" class="note"></p>
+
+    <h3>Самостоятельная работа (10–15 минут)</h3>
+    <ul class="hw">
+      <li><b>Учебник:</b> прочитай §8 (с. 42–45), выпиши определение валентности и алгоритм составления формулы.</li>
+      <li><b>Карточки:</b> выучи постоянные валентности H, O, Na, Mg, Al.</li>
+      <li><b>Тест ниже:</b> 4 вопроса с проверкой.</li>
+      <li><b>Модели:</b> собери из пластилина H₂O, NH₃ и CH₄ с «руками»-зубочистками и пришли фото.</li>
+      <li><b>Звёздочка (по желанию):</b> составь формулы оксидов серы (IV) и серы (VI).</li>
+    </ul>
+    <div id="q-h0"></div><div id="q-h1"></div><div id="q-h2"></div><div id="q-h3"></div>
+
+    <h3>Отчёт для репетитора</h3>
+    <p class="note">Скопируй и пришли в чат вместе с фото моделей и ответом на звёздочку.</p>
+    <pre class="summary" id="summary"></pre>
+    <div class="opts"><button class="btn primary" type="button" id="copyBtn">Скопировать отчёт</button><span id="copyFb" class="note"></span></div>
+  </section>
+</div>
+
+<script>
+var L = {"num": 4, "par": "§8", "title": "Валентность", "next": "§9 «Химические реакции»", "s1": {"min": "3 минуты", "h": "Привет! Как настрой?", "say": "<p>Привет! Мы умеем читать формулы. Но почему вода — H₂O, а не HO или H₃O? Сегодня разгадаем этот секрет.<\/p>", "riddle": {"id": "riddle", "text": "Загадка: у атома водорода одна «рука», у атома кислорода — две. Сколько атомов водорода «возьмёт за руки» один атом кислорода?", "options": [{"t": "Два — получится H₂O", "ok": true}, {"t": "Один — получится HO", "hint": "У кислорода две «руки», а водород может занять только одну."}, {"t": "Четыре", "hint": "У кислорода всего две «руки»."}], "why": "Точно! Эти «руки» химики называют валентностью. У водорода валентность I, у кислорода — II. Поэтому вода — H₂O.", "explain": "Кислород держит две «руки», каждый водород — одну. Значит, к одному кислороду присоединяются два водорода: H₂O.", "hint": "", "errType": "понятие", "err": ""}}, "s2": {"min": "5 минут", "h": "Разминка: §7", "say": "<p>Вспомним формулы: индексы и коэффициенты. Три вопроса.<\/p>", "qs": [{"id": "r1", "text": "1. Что показывает индекс в формуле?", "options": [{"t": "Число атомов элемента в молекуле", "ok": true}, {"t": "Число молекул", "hint": "Это коэффициент — большая цифра впереди."}, {"t": "Номер элемента в таблице"}], "why": "Верно.", "explain": "Индекс — маленькая цифра справа внизу, число атомов элемента в молекуле.", "hint": "Вспомни H₂O: что означает 2?", "errType": "индекс", "err": "§7 индекс"}, {"id": "r2", "text": "2. Сколько всего атомов в молекуле CO₂?", "options": [{"t": "3", "ok": true}, {"t": "2", "hint": "2 — это число элементов или индекс кислорода. А всего атомов?"}, {"t": "4"}], "why": "Верно: 1 углерод + 2 кислорода.", "explain": "CO₂: 1 атом C и 2 атома O, всего 3.", "hint": "Сложи индексы, помня про невидимую 1 у углерода.", "errType": "пропущен шаг", "err": "§7 подсчёт атомов"}, {"id": "r3", "text": "3. Что означает запись 2H₂O?", "options": [{"t": "Две молекулы воды", "ok": true}, {"t": "Два атома воды", "hint": "У воды нет атомов «воды» — есть молекулы."}, {"t": "Четыре молекулы воды"}], "why": "Верно: коэффициент 2 — две молекулы.", "explain": "Коэффициент (большая цифра впереди) — число молекул: две молекулы воды.", "hint": "Большая цифра впереди формулы — это…", "errType": "перепутаны индекс и коэффициент", "err": "§7 коэффициент"}]}, "s3": {"min": "10 минут", "h": "Новое: валентность", "steps": [{"html": "<h3>Шаг 1. Что такое валентность<\/h3>\n<p>Атомы соединяются друг с другом не как попало, а в строгих соотношениях: HCl, H<sub>2<\/sub>O, NH<sub>3<\/sub>, CH<sub>4<\/sub>. Всё дело в валентности.<\/p>\n<div class=\"def\"><b>Валентность<\/b> — свойство атомов химического элемента присоединять определённое число атомов других элементов.<\/div>\n<p>Валентность обозначают <b>римскими цифрами<\/b> над знаком: H<sup>I<\/sup>, O<sup>II<\/sup>. За единицу принята валентность водорода: <b>у водорода всегда I<\/b>, у <b>кислорода — II<\/b>.<\/p>", "q": {"id": "n0", "text": "Какая валентность у кислорода?", "options": [{"t": "II", "ok": true}, {"t": "I", "hint": "I — это валентность водорода."}, {"t": "VI", "hint": "VI — номер группы кислорода, а не валентность в его соединениях."}], "why": "Верно: кислород в соединениях двухвалентен.", "explain": "Валентность кислорода — II. Водорода — I. Это нужно просто запомнить.", "hint": "Вспомни загадку: сколько «рук» у кислорода?", "errType": "запомнить", "err": "валентность кислорода"}}, {"html": "<h3>Шаг 2. Определяем валентность по формуле<\/h3>\n<p>Если знаем валентность одного элемента, найдём и другого. Правило: <b>число единиц валентности у всех атомов одного элемента равно числу единиц валентности у всех атомов другого<\/b>.<\/p>\n<table class=\"vt\"><tr><th>Формула<\/th><th>Рассуждаем<\/th><th>Ответ<\/th><\/tr>\n<tr><td>HCl<\/td><td>1 атом H · I = 1 → у одного Cl тоже 1<\/td><td>Cl — I<\/td><\/tr>\n<tr><td>H<sub>2<\/sub>O<\/td><td>2 атома H · I = 2 → у одного O тоже 2<\/td><td>O — II<\/td><\/tr>\n<tr><td>NH<sub>3<\/sub><\/td><td>3 · I = 3 → у N 3<\/td><td>N — III<\/td><\/tr>\n<tr><td>CH<sub>4<\/sub><\/td><td>4 · I = 4 → у C 4<\/td><td>C — IV<\/td><\/tr><\/table>\n<p>С кислородом так же: в CO<sub>2<\/sub> 2 атома O · II = 4 → углерод IV.<\/p>", "q": {"id": "n1", "text": "Определи валентность серы в H₂S.", "options": [{"t": "II", "ok": true}, {"t": "I", "hint": "Атомов водорода два, каждый дал по единице. Сколько всего единиц?"}, {"t": "IV"}], "why": "Верно: 2 · I = 2, сера II.", "explain": "В H₂S два атома водорода по I — всего 2 единицы. Атом серы один, значит, его валентность II.", "hint": "Умножь число атомов водорода на его валентность.", "errType": "алгоритм", "err": "определение валентности"}}, {"html": "<h3>Шаг 3. Составляем формулу по валентности<\/h3>\n<p>Знаем валентности — составим формулу. Пример: алюминий (III) и кислород (II).<\/p>\n<div class=\"algo\">\n<div>1. Пишем знаки и валентности: Al<sup>III<\/sup> O<sup>II<\/sup><\/div>\n<div>2. Находим наименьшее общее кратное (НОК) валентностей: НОК(3, 2) = 6<\/div>\n<div>3. Делим НОК на каждую валентность: 6 : 3 = 2 (Al), 6 : 2 = 3 (O)<\/div>\n<div>4. Записываем индексы: <b>Al<sub>2<\/sub>O<sub>3<\/sub><\/b><\/div>\n<\/div>\n<p>Бывает <b>постоянная<\/b> валентность (H — I, O — II, Na — I, Mg — II, Al — III) и <b>переменная<\/b>: у железа II или III, у серы II, IV или VI. Переменную указывают в названии: оксид углерода (IV).<\/p>", "q": {"id": "n2", "text": "Составь формулу соединения кальция (II) с хлором (I).", "options": [{"t": "CaCl₂", "ok": true}, {"t": "CaCl", "hint": "Проверь: у кальция 2 единицы валентности, у одного хлора — 1. Хватает?"}, {"t": "Ca₂Cl", "hint": "Индексы перепутаны: НОК(2, 1) = 2, кальцию 2 : 2 = 1."}], "why": "Верно: НОК(2, 1) = 2, кальция 1 атом, хлора 2.", "explain": "НОК(2, 1) = 2. Кальций: 2 : 2 = 1 атом. Хлор: 2 : 1 = 2 атома. CaCl₂.", "hint": "Найди НОК валентностей и раздели на каждую.", "errType": "алгоритм", "err": "формула по валентности"}}]}, "s4": {"min": "8 минут", "h": "Решаем вместе", "widget": {"type": "sorter", "key": "sort", "title": "Задание 1. Постоянная или переменная валентность?", "note": "Нажимай на элемент: один раз — «постоянная», второй — «переменная», третий — сбросить. Потом «Проверить».", "labels": [["c", "П — постоянная", "П"], ["v", "Пм — переменная", "Пм"]], "items": [["H", "водород", "c"], ["O", "кислород", "c"], ["Na", "натрий", "c"], ["Mg", "магний", "c"], ["Al", "алюминий", "c"], ["Fe", "железо", "v"], ["S", "сера", "v"], ["C", "углерод", "v"], ["Cu", "медь", "v"], ["N", "азот", "v"]], "okText": "Отлично! Запомни «постоянных» друзей: H — I, Na — I, O — II, Mg — II, Al — III.", "hint": "Постоянная — у водорода, кислорода и металлов Na, Mg, Al.", "explain": "Постоянная валентность: H (I), Na (I), O (II), Mg (II), Al (III). Переменная: Fe (II, III), Cu (I, II), S (II, IV, VI), C (II, IV), N (до V).", "errType": "постоянная и переменная валентность", "err": "постоянная/переменная валентность"}, "qs": [{"id": "p1", "text": "Задание 2. Какова валентность азота в NH₃?", "options": [{"t": "III", "ok": true}, {"t": "I", "hint": "Атомов водорода три."}, {"t": "V"}], "why": "Верно: 3 · I = 3.", "explain": "Три атома водорода по I = 3 единицы. Азот один — его валентность III.", "hint": "Умножь число атомов H на I.", "errType": "алгоритм", "err": "валентность по формуле"}, {"id": "p2", "text": "Задание 3. Валентность фосфора в P₂O₅ равна…", "options": [{"t": "V", "ok": true}, {"t": "II", "hint": "II — валентность кислорода. А фосфора?"}, {"t": "X", "hint": "10 единиц — это у двух атомов фосфора вместе."}], "why": "Верно: 5 · II = 10, делим на 2 атома фосфора = V.", "explain": "Кислород: 5 атомов · II = 10 единиц. Фосфора два атома: 10 : 2 = 5. Валентность V.", "hint": "Посчитай единицы у кислорода и раздели на число атомов фосфора.", "errType": "пропущен шаг", "err": "валентность по формуле"}, {"id": "p3", "text": "Задание 4. Составь формулу оксида железа (III).", "options": [{"t": "Fe₂O₃", "ok": true}, {"t": "FeO", "hint": "Это оксид железа (II). Валентность III требует других индексов."}, {"t": "Fe₃O₂", "hint": "Индексы перепутаны местами."}], "why": "Верно: НОК(3, 2) = 6 → Fe₂O₃.", "explain": "НОК(3, 2) = 6. Железо: 6 : 3 = 2. Кислород: 6 : 2 = 3. Fe₂O₃.", "hint": "Железо III, кислород II. Найди НОК.", "errType": "алгоритм", "err": "формула по валентности"}], "open": {"q": "Задание 5. Объясни своими словами, как составить формулу по валентностям.", "ph": "Сначала…, потом…", "sample": "Пишем знаки и над ними валентности, находим НОК валентностей, делим НОК на валентность каждого элемента и получаем индексы.", "label": "Алгоритм формулы своими словами"}}, "s5": {"min": "6 минут", "h": "Конструктор: формула по валентности", "say": "<p><b>Цель.<\/b> Потренироваться составлять формулы по валентностям.<\/p><p><b>Что делать.<\/b> Выбери вещество. В скобках указана валентность. Найди НОК, поставь нужное число атомов и нажми «Проверить».<\/p>", "widget": {"type": "custom", "name": "formula", "key": "fb_al2o3"}, "q": {"id": "exp", "text": "Почему в оксиде магния MgO по одному атому каждого элемента?", "options": [{"t": "Валентности магния и кислорода равны — обе II", "ok": true}, {"t": "Магний и кислород всегда соединяются один к одному", "hint": "А в MgCl₂ магний соединён с двумя атомами хлора."}, {"t": "Индексы в оксидах не пишут"}], "why": "Верно: II и II — единицы валентности сразу равны.", "explain": "У Mg и O валентности одинаковые (II), поэтому атомов поровну.", "hint": "Сравни валентности магния и кислорода.", "errType": "вывод из наблюдений", "err": "равные валентности"}, "safety": "<b>Дома: валентность из пластилина<\/b>\n<ol>\n<li>Слепи шарики-атомы и вставь в каждый столько зубочисток-«рук», какова валентность: H — 1, O — 2, N — 3, C — 4.<\/li>\n<li>Собери молекулы H<sub>2<\/sub>O, NH<sub>3<\/sub>, CH<sub>4<\/sub> так, чтобы свободных «рук» не осталось.<\/li>\n<li>Сфотографируй и пришли в чат. Зубочистки острые — аккуратно.<\/li>\n<\/ol>"}, "s6": {"own": {"q": "Объясни своими словами: что такое валентность? Одно-два предложения.", "ph": "Валентность — это…", "label": "Валентность своими словами"}, "lights": ["Я знаю валентность водорода и кислорода", "Я определяю валентность по формуле", "Я составляю формулу по валентностям"], "hw": ["<b>Учебник:<\/b> прочитай §8 (с. 42–45), выпиши определение валентности и алгоритм составления формулы.", "<b>Карточки:<\/b> выучи постоянные валентности H, O, Na, Mg, Al.", "<b>Тест ниже:<\/b> 4 вопроса с проверкой.", "<b>Модели:<\/b> собери из пластилина H₂O, NH₃ и CH₄ с «руками»-зубочистками и пришли фото.", "<b>Звёздочка (по желанию):<\/b> составь формулы оксидов серы (IV) и серы (VI)."], "report_note": "Скопируй и пришли в чат вместе с фото моделей и ответом на звёздочку.", "tests": [{"id": "h1", "text": "Тест 1. Валентность водорода всегда равна…", "options": [{"t": "I", "ok": true}, {"t": "II"}, {"t": "Зависит от соединения"}], "why": "Верно: водород всегда одновалентен.", "explain": "Валентность водорода постоянна и равна I.", "hint": "Это единица измерения валентности.", "errType": "запомнить", "err": "валентность водорода (тест)"}, {"id": "h2", "text": "Тест 2. Валентность хлора в HCl равна…", "options": [{"t": "I", "ok": true}, {"t": "II"}, {"t": "VII", "hint": "VII — номер группы хлора."}], "why": "Верно: 1 атом H · I = 1.", "explain": "Один атом водорода (I) — значит, у хлора тоже I.", "hint": "Сколько атомов водорода приходится на один хлор?", "errType": "алгоритм", "err": "валентность (тест)"}, {"id": "h3", "text": "Тест 3. Формула соединения натрия (I) с кислородом (II):", "options": [{"t": "Na₂O", "ok": true}, {"t": "NaO"}, {"t": "NaO₂"}], "why": "Верно: НОК(1, 2) = 2 → Na₂O.", "explain": "НОК(1, 2) = 2. Натрий: 2 : 1 = 2. Кислород: 2 : 2 = 1. Na₂O.", "hint": "Найди НОК валентностей I и II.", "errType": "алгоритм", "err": "формула по валентности (тест)"}, {"id": "h4", "text": "Тест 4. В каком веществе углерод четырёхвалентен?", "options": [{"t": "CO₂", "ok": true}, {"t": "CO", "hint": "Здесь углерод II."}, {"t": "C"}], "why": "Верно: 2 · II = 4.", "explain": "В CO₂: 2 атома кислорода · II = 4, значит углерод IV. В CO — II.", "hint": "Посчитай единицы валентности кислорода.", "errType": "алгоритм", "err": "валентность углерода (тест)"}]}};
+var CUSTOM = {
+  "formula": function(api, mount, onDone){
+  var $=api.$, el=api.el, cfg={"title": "Составь формулу по валентности", "els": {"Na": "натрий (I)", "Mg": "магний (II)", "Al": "алюминий (III)", "C": "углерод (IV)", "Cl": "хлор (I)", "O": "кислород (II)"}, "targets": [{"k": "na2o", "n": "Оксид натрия", "c": {"Na": 2, "O": 1}, "order": ["Na", "O"], "d": "натрий (I) + кислород (II)", "note": "Na<sub>2</sub>O. НОК(1, 2) = 2: натрию 2 : 1 = 2 атома, кислороду 2 : 2 = 1."}, {"k": "mgo", "n": "Оксид магния", "c": {"Mg": 1, "O": 1}, "order": ["Mg", "O"], "d": "магний (II) + кислород (II)", "note": "MgO. Валентности равны (II и II), поэтому атомов поровну — по одному."}, {"k": "al2o3", "n": "Оксид алюминия", "c": {"Al": 2, "O": 3}, "order": ["Al", "O"], "d": "алюминий (III) + кислород (II)", "note": "Al<sub>2</sub>O<sub>3</sub>. НОК(3, 2) = 6: алюминию 6 : 3 = 2, кислороду 6 : 2 = 3."}, {"k": "co2", "n": "Оксид углерода (IV)", "c": {"C": 1, "O": 2}, "order": ["C", "O"], "d": "углерод (IV) + кислород (II)", "note": "CO<sub>2</sub>. НОК(4, 2) = 4: углероду 4 : 4 = 1, кислороду 4 : 2 = 2. Это углекислый газ!"}, {"k": "mgcl2", "n": "Хлорид магния", "c": {"Mg": 1, "Cl": 2}, "order": ["Mg", "Cl"], "d": "магний (II) + хлор (I)", "note": "MgCl<sub>2</sub>. НОК(2, 1) = 2: магнию 1 атом, хлору 2."}]};
+  var R={H:15,O:22,C:21,N:21,S:24,Cl:24,Fe:25,Na:24,Mg:24,Al:25,P:24,Ca:26,Cu:24,K:26,Zn:24}, FILL={H:'#f4f4f4',O:'#e0483e',C:'#3a3a3a',N:'#3d6fe0',S:'#e8c930',Cl:'#5bc25b',Fe:'#b5651d',Na:'#9b6ad6',Mg:'#8fb8a8',Al:'#b8bec7',P:'#f08a24',Ca:'#d9d2b6',Cu:'#c87533',K:'#7d4fc4',Zn:'#8a9bb0'};
+  var box=$(mount);
+  box.innerHTML='<div class="builder"><h3>'+cfg.title+'</h3><div class="targets"></div><p class="tt"></p><div class="counters"></div>'+
+    '<div class="big-formula" aria-live="polite"></div><div class="stage-box"></div><div class="opts"><button class="btn primary" type="button">Проверить</button></div><div></div></div>';
+  var tW=box.querySelector('.targets'), tt=box.querySelector('.tt'), cW=box.querySelector('.counters'), fW=box.querySelector('.big-formula'),
+      pv=box.querySelector('.stage-box'), btn=box.querySelector('.btn'), fb=box.querySelector('.builder > div:last-child');
+  var cur=cfg.targets[0], cnt={}, built={}, tries={};
+  Object.keys(cfg.els).forEach(function(s){cnt[s]=0});
+  cfg.targets.forEach(function(t){
+    var b=el('button','opt',t.n); b.type='button'; b.dataset.k=t.k;
+    b.addEventListener('click',function(){cur=t; Object.keys(cnt).forEach(function(s){cnt[s]=0}); fb.innerHTML=''; fb.className=''; draw()});
+    tW.appendChild(b);
+  });
+  Object.keys(cfg.els).forEach(function(s){
+    var c=el('div','counter'); c.innerHTML='<span class="dot '+s+'"></span><span>'+s+' · '+cfg.els[s]+'</span>';
+    var mi=el('button',null,'−'), v=el('b',null,'0'), pl=el('button',null,'+'); mi.type=pl.type='button';
+    mi.setAttribute('aria-label','Убрать атом: '+cfg.els[s]); pl.setAttribute('aria-label','Добавить атом: '+cfg.els[s]);
+    mi.addEventListener('click',function(){if(cnt[s]>0){cnt[s]--; draw()}});
+    pl.addEventListener('click',function(){if(cnt[s]<6){cnt[s]++; draw()}});
+    v.dataset.s=s; c.appendChild(mi); c.appendChild(v); c.appendChild(pl); cW.appendChild(c);
+  });
+  function formula(){
+    var order=cur.order.concat(Object.keys(cnt).filter(function(s){return cur.order.indexOf(s)<0}));
+    var f=''; order.forEach(function(s){ if(cnt[s]) f+=s+(cnt[s]>1?'<sub>'+cnt[s]+'</sub>':'') }); return f;
+  }
+  function draw(){
+    tW.querySelectorAll('.opt').forEach(function(b){b.classList.toggle('cur',b.dataset.k===cur.k); b.classList.toggle('built',!!built[b.dataset.k])});
+    tt.innerHTML='Собери: <b>'+cur.n+'</b> — '+cur.d+'.'+(built[cur.k]?' <span class="note">Уже собрано.</span>':'');
+    cW.querySelectorAll('b[data-s]').forEach(function(v){v.textContent=cnt[v.dataset.s]});
+    var f=formula(); fW.innerHTML=f||'<span class="note">формула появится здесь</span>';
+    var atoms=[]; Object.keys(cnt).forEach(function(s){for(var i=0;i<cnt[s];i++) atoms.push(s)});
+    if(!atoms.length){pv.innerHTML='<p class="note">Добавь атомы кнопками «+»</p>'; return}
+    var x=24, svg=''; atoms.forEach(function(s){var r=R[s]||20; svg+='<circle cx="'+(x+r)+'" cy="50" r="'+r+'" fill="'+FILL[s]+'" stroke="var(--ink)" stroke-width="1.5"/>'; x+=r*2-5});
+    pv.innerHTML='<svg viewBox="0 0 '+(x+24)+' 100" width="'+(x+24)+'" role="img" aria-label="Модель из '+atoms.length+' атомов">'+svg+'</svg>';
+  }
+  btn.addEventListener('click',function(){
+    var diff=[], good=true;
+    Object.keys(cnt).forEach(function(s){var n=cur.c[s]||0; if(cnt[s]!==n){good=false; diff.push(cnt[s]>n?'лишние атомы: '+cfg.els[s]:'не хватает атомов: '+cfg.els[s])}});
+    if(good){
+      built[cur.k]=1; var key='fb_'+cur.k; if(!api.stats[key]) api.stats[key]=tries[cur.k]?'y':'g';
+      fb.className='fb ok'; fb.innerHTML='<span class="tag">Собрано</span>'+cur.note; api.update(); draw();
+      if(Object.keys(built).length>=Math.min(3,cfg.targets.length) && onDone){ onDone(); onDone=null }
+    } else {
+      tries[cur.k]=(tries[cur.k]||0)+1;
+      if(tries[cur.k]>=2){ fb.className='fb explain'; fb.innerHTML='<span class="tag">Подсказка-разбор</span>'+cur.n+': '+cur.d+'. Поправь счётчики и проверь ещё раз.' }
+      else { fb.className='fb hint'; fb.innerHTML='<span class="tag">Пока не так</span>'+diff.join('; ')+'.' }
+    }
+  });
+  api.report(function(){return 'Собрано формул: '+Object.keys(built).length+' из '+cfg.targets.length});
+  draw();
+}
+};
+(function(){
+  // Общий «движок» урока. Данные урока — в объекте L (вставляется генератором), свои виджеты — в CUSTOM.
+  var stats = {}, errs = [], mood = null, reportHooks = [];
+  function $(id){return document.getElementById(id)}
+  function el(tag, cls, html){var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e}
+  function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t} return a}
+  function reveal(id){var e=$(id); if(e) e.hidden=false}
+
+  function mcq(mount, q, onDone){
+    var box=el('div','q'); box.appendChild(el('span','qt',q.text));
+    var opts=el('div','opts'); box.appendChild(opts);
+    var fb=el('div'); box.appendChild(fb);
+    var tries=0, done=false;
+    shuffle(q.options).forEach(function(o){
+      var b=el('button','opt',o.t); b.type='button'; if(o.ok) b.dataset.ok='1';
+      b.addEventListener('click',function(){
+        if(done) return;
+        if(o.ok){
+          done=true; b.classList.add('right'); stats[q.id]=tries===0?'g':'y';
+          fb.className='fb ok'; fb.innerHTML='<span class="tag">'+(tries===0?'Верно':'Верно, с подсказкой')+'</span>'+q.why;
+          lock(); update(); if(onDone) onDone();
+        } else {
+          tries++; b.classList.add('wrong'); b.disabled=true;
+          if(tries===1){ fb.className='fb hint'; fb.innerHTML='<span class="tag">Подсказка</span>'+(o.hint||q.hint); }
+          else {
+            done=true; stats[q.id]='r'; if(q.err) errs.push(q.err);
+            fb.className='fb explain'; fb.innerHTML='<span class="tag">Разберём · '+(q.errType||'понятие')+'</span>'+q.explain;
+            var r=opts.querySelector('[data-ok="1"]'); if(r) r.classList.add('right');
+            lock(); update(); if(onDone) onDone();
+          }
+        }
+      });
+      opts.appendChild(b);
+    });
+    function lock(){opts.querySelectorAll('button').forEach(function(x){x.disabled=true})}
+    var m=$(mount); m.innerHTML=''; m.appendChild(box);
+  }
+
+  // цепочка вопросов: следующий показывается после ответа на предыдущий
+  function chain(prefix, qs, onAll){
+    qs.forEach(function(q,i){
+      mcq(prefix+i, q, function(){ if(i+1<qs.length) reveal(prefix+(i+1)); else if(onAll) onAll(); });
+    });
+  }
+
+  // сортировка по двум (или трём) корзинам: нажатие переключает метку по кругу
+  function sorter(mount, w, onDone){
+    var box=$(mount), sel={}, tries=0;
+    box.innerHTML='<div class="sorter"><h3>'+w.title+'</h3><p class="note">'+w.note+'</p><div class="legend">'+
+      w.labels.map(function(l){return '<span>'+l[1]+'</span>'}).join('')+'</div><div class="pool"></div>'+
+      '<div class="opts"><button class="btn primary" type="button">Проверить</button></div><div></div></div>';
+    var pool=box.querySelector('.pool'), btn=box.querySelector('.btn'), fb=box.querySelector('.sorter > div:last-child');
+    var cls=['t','v','t'];
+    shuffle(w.items).forEach(function(it){
+      var c=el('button','chip'); c.type='button';
+      c.innerHTML='<span>'+it[0]+(it[1]?' <small>('+it[1]+')</small>':'')+'</span>'; var lab=el('span','lab','?'); c.appendChild(lab);
+      c.addEventListener('click',function(){
+        var k=w.labels.map(function(l){return l[0]}), cur=sel[it[0]], i=cur==null?0:k.indexOf(cur)+1;
+        sel[it[0]]= i<k.length ? k[i] : null;
+        c.classList.remove('t','v','right','wrong');
+        if(sel[it[0]]!=null){ c.classList.add(cls[k.indexOf(sel[it[0]])]); lab.textContent=w.labels[k.indexOf(sel[it[0]])][2]; } else lab.textContent='?';
+      });
+      c._it=it; pool.appendChild(c);
+    });
+    btn.addEventListener('click',function(){
+      var wrong=[], empty=0;
+      pool.querySelectorAll('.chip').forEach(function(c){
+        var it=c._it; c.classList.remove('right','wrong');
+        if(sel[it[0]]==null){empty++; return}
+        if(sel[it[0]]===it[2]) c.classList.add('right'); else {c.classList.add('wrong'); wrong.push(it[0])}
+      });
+      if(empty){fb.className='fb hint'; fb.innerHTML='<span class="tag">Не всё</span>Осталось без ответа: '+empty+'. Отметь все карточки.'; return}
+      tries++;
+      if(!wrong.length){
+        if(!stats[w.key]) stats[w.key]=tries===1?'g':'y';
+        fb.className='fb ok'; fb.innerHTML='<span class="tag">Всё верно</span>'+w.okText; update(); if(onDone) onDone();
+      } else if(tries===1){
+        fb.className='fb hint'; fb.innerHTML='<span class="tag">Подсказка</span>Ошибки: '+wrong.join(', ')+'. '+w.hint+' Исправь и проверь ещё раз.';
+      } else {
+        if(!stats[w.key]){ stats[w.key]='r'; errs.push(w.err+': '+wrong.join(', ')); }
+        fb.className='fb explain'; fb.innerHTML='<span class="tag">Разберём · '+w.errType+'</span>'+w.explain; update(); if(onDone) onDone();
+      }
+    });
+  }
+
+  // карточки-перевёртыши
+  function cards(mount, w){
+    var box=$(mount), seen={};
+    box.innerHTML='<h3>'+w.title+'</h3><p class="note">'+w.note+'</p><div class="cards"></div><p class="note" aria-live="polite"></p>';
+    var wrap=box.querySelector('.cards'), cnt=box.querySelector('p.note:last-child');
+    w.cards.forEach(function(c,i){
+      var b=el('button','card'); b.type='button'; b.setAttribute('aria-label','Карточка: '+c[0].replace(/<[^>]+>/g,''));
+      b.innerHTML='<div class="in"><div class="f">'+c[0]+'</div><div class="b">'+c[1]+'</div></div>';
+      b.addEventListener('click',function(){b.classList.toggle('flip'); seen[i]=1; cnt.textContent='Перевёрнуто: '+Object.keys(seen).length+' из '+w.cards.length});
+      wrap.appendChild(b);
+    });
+  }
+
+  function widget(mount, w, onDone){
+    if(!w){ if(onDone) onDone(); return }
+    if(w.type==='sorter') sorter(mount, w, onDone);
+    else if(w.type==='cards'){ cards(mount, w); if(onDone) onDone(); }
+    else if(w.type==='custom') CUSTOM[w.name](API, mount, onDone);
+  }
+
+  var API = {stats:stats, errs:errs, $:$, el:el, shuffle:shuffle, reveal:reveal, mcq:mcq, update:function(){update()},
+             report:function(fn){reportHooks.push(fn)}};
+
+  // ---------- 1. Привет ----------
+  var moodBox=$('mood');
+  [1,2,3,4,5].forEach(function(n){
+    var b=el('button','opt',String(n)); b.type='button'; b.setAttribute('aria-label','Настрой '+n);
+    b.addEventListener('click',function(){
+      mood=n; moodBox.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel')}); b.classList.add('sel');
+      var f=$('moodFb'); f.hidden=false;
+      f.textContent = n<=2 ? 'Спасибо, что сказала. Пойдём спокойно и небольшими шагами.' : n===3 ? 'Хорошо, начнём с загадки.' : 'Отлично, тогда сразу загадка!';
+      update();
+    });
+    moodBox.appendChild(b);
+  });
+  mcq('q-riddle', L.s1.riddle);
+
+  // ---------- 2. Разминка ----------
+  chain('q-r', L.s2.qs);
+
+  // ---------- 3. Новое: шаги ----------
+  L.s3.steps.forEach(function(st,i){
+    mcq('q-n'+i, st.q, function(){ if(i+1<L.s3.steps.length){ reveal('step'+(i+1)); reveal('q-n'+(i+1)); } });
+  });
+
+  // ---------- 4. Вместе ----------
+  widget('w4', L.s4.widget, function(){ reveal('q-p0') });
+  chain('q-p', L.s4.qs, function(){ reveal('open1') });
+  $('open1Btn').addEventListener('click',function(){
+    var v=$('open1Txt').value.trim(), fb=$('open1Fb');
+    if(!v){fb.className='fb hint'; fb.innerHTML='<span class="tag">Попробуй сама</span>Сначала напиши свой ответ, потом сравним.'; return}
+    fb.className='fb ok'; fb.innerHTML='<span class="tag">Образец</span>'+L.s4.open.sample+' Проверь, есть ли это в твоём ответе. Репетитор посмотрит его в отчёте.';
+    update();
+  });
+
+  // ---------- 5. Модели / опыт ----------
+  widget('w5', L.s5.widget, function(){ reveal('q-exp') });
+  if(L.s5.q) mcq('q-exp', L.s5.q);
+
+  // ---------- 6. Итог ----------
+  var lights={}, lbox=$('lights');
+  L.s6.lights.forEach(function(s,i){
+    var r=el('div','light-row'); r.appendChild(el('span',null,s));
+    var o=el('div','opts');
+    [['g','получается'],['y','почти'],['r','пока трудно']].forEach(function(c){
+      var b=el('button','opt',c[1]); b.type='button';
+      b.addEventListener('click',function(){lights[i]=c[1]; o.querySelectorAll('.opt').forEach(function(x){x.className='opt'}); b.classList.add('sel-'+c[0]); update()});
+      o.appendChild(b);
+    });
+    r.appendChild(o); lbox.appendChild(r);
+  });
+  L.s6.tests.forEach(function(q,i){ mcq('q-h'+i, q) });
+
+  function ids(list){return list.filter(Boolean).map(function(q){return q.id})}
+  var stageMap={
+    s1:['riddle'], s2:ids(L.s2.qs), s3:L.s3.steps.map(function(s){return s.q.id}),
+    s4:(L.s4.widget&&L.s4.widget.key?[L.s4.widget.key]:[]).concat(ids(L.s4.qs)),
+    s5:(L.s5.widget&&L.s5.widget.key?[L.s5.widget.key]:[]).concat(L.s5.q?[L.s5.q.id]:[]),
+    s6:ids(L.s6.tests)
+  };
+
+  function update(){
+    var g=0,y=0,r=0; Object.keys(stats).forEach(function(k){var v=stats[k]; if(v==='g')g++; else if(v==='y')y++; else r++});
+    $('pG').textContent=g; $('pY').textContent=y; $('pR').textContent=r;
+    $('pNext').textContent = errs.length ? 'Следующий шаг: в разминке следующего занятия повторим — '+errs.join('; ')+'.' : (g+y+r>0 ? 'Пока всё идёт хорошо. Следующее занятие — '+L.next+'.' : '');
+    Object.keys(stageMap).forEach(function(s){var a=document.querySelector('.rail a[data-st="'+s+'"]'); if(stageMap[s].length && stageMap[s].every(function(k){return stats[k]})) a.classList.add('done')});
+    var lines=['Занятие '+L.num+', '+L.par+' «'+L.title+'»','Настрой: '+(mood||'—')+' из 5','Сама: '+g+' · с подсказкой: '+y+' · разобрали: '+r];
+    reportHooks.forEach(function(fn){var s=fn(); if(s) lines.push(s)});
+    L.s6.lights.forEach(function(s,i){lines.push('Светофор — '+s+': '+(lights[i]||'—'))});
+    if(errs.length) lines.push('Повторить: '+errs.join('; '));
+    var ow=$('ownWords').value.trim(); if(ow) lines.push(L.s6.own.label+': '+ow);
+    var o1=$('open1Txt').value.trim(); if(o1) lines.push(L.s4.open.label+': '+o1);
+    $('summary').textContent=lines.join('\n');
+  }
+  ['ownWords','open1Txt'].forEach(function(id){$(id).addEventListener('input',update)});
+  $('copyBtn').addEventListener('click',function(){
+    var t=$('summary').textContent, f=$('copyFb');
+    function selAll(){var r=document.createRange(); r.selectNodeContents($('summary')); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); f.textContent='Текст выделен — скопируй вручную'}
+    try{navigator.clipboard.writeText(t).then(function(){f.textContent='Скопировано'},selAll)}catch(e){selAll()}
+  });
+
+  var left=35*60, iv=null;
+  function draw(){var m=Math.floor(left/60), s=left%60; $('clock').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+  $('timerBtn').addEventListener('click',function(){
+    if(iv){clearInterval(iv); iv=null; this.textContent='Старт'; return}
+    this.textContent='Пауза'; iv=setInterval(function(){ if(left>0){left--; draw()} else {clearInterval(iv); iv=null} },1000);
+  });
+  draw(); update();
+  // внутри Telegram: раскрыть урок на весь экран
+  try{ if(window.Telegram&&Telegram.WebApp){ Telegram.WebApp.ready(); Telegram.WebApp.expand(); } }catch(e){}
+})();
+
+</script>
+</body></html>
