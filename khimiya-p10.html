@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>Химия 8: §10 Химические уравнения</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column "lab notebook" — a sticky stage rail (6 stages = 35 min), cards for each stage, element-tile motif from the periodic table */
+:root{
+  --bg:#f3f6fa; --paper:#ffffff; --ink:#18233a; --muted:#5b6780; --line:#d9e0ea;
+  --accent:#1f5fbf; --accent-soft:#e3ecfa; --copper:#b8632e;
+  --ok:#1d7a4a; --ok-soft:#e2f3ea; --warn:#a86a00; --warn-soft:#fbf0d9; --bad:#b0342c; --bad-soft:#f9e3e1;
+  --f-display:"Unbounded", "Manrope", system-ui, sans-serif;
+  --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1522; --paper:#171f30; --ink:#e6ebf4; --muted:#9aa6bd; --line:#2a3550;
+  --accent:#7fb0ff; --accent-soft:#1d2c4a; --copper:#e39a68;
+  --ok:#5fd394; --ok-soft:#163327; --warn:#f0c05a; --warn-soft:#3a2f14; --bad:#ff8a80; --bad-soft:#3d1f1d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1522; --paper:#171f30; --ink:#e6ebf4; --muted:#9aa6bd; --line:#2a3550;
+  --accent:#7fb0ff; --accent-soft:#1d2c4a; --copper:#e39a68;
+  --ok:#5fd394; --ok-soft:#163327; --warn:#f0c05a; --warn-soft:#3a2f14; --bad:#ff8a80; --bad-soft:#3d1f1d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px;display:grid;gap:20px}
+header.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.tile{width:84px;height:84px;border:2px solid var(--ink);border-radius:6px;display:grid;grid-template-rows:auto 1fr auto;padding:6px 8px;background:var(--paper);flex:none}
+.tile .n{font-family:var(--f-mono);font-size:12px;text-align:right;color:var(--muted)}
+.tile .s{font-family:var(--f-display);font-weight:700;font-size:28px;line-height:1;color:var(--accent)}
+.tile .l{font-family:var(--f-mono);font-size:10px;color:var(--muted)}
+.ttl{min-width:0;flex:1}
+h1{font-family:var(--f-display);font-size:clamp(20px,4.6vw,28px);line-height:1.2;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:14px}
+.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;gap:6px;overflow-x:auto;align-items:center}
+.rail a{flex:none;text-decoration:none;color:var(--muted);font-size:13px;padding:6px 10px;border-radius:6px;font-family:var(--f-mono);white-space:nowrap}
+.rail a.done{color:var(--ok)}
+.rail a:hover,.rail a:focus-visible{background:var(--accent-soft);color:var(--ink)}
+.timer{margin-left:auto;flex:none;display:flex;gap:6px;align-items:center;font-family:var(--f-mono);font-size:13px}
+section.stage{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:16px;scroll-margin-top:72px}
+.stage-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.stage-h .min{font-family:var(--f-mono);font-size:12px;color:var(--copper);letter-spacing:.04em;text-transform:uppercase}
+h2{font-family:var(--f-display);font-size:19px;margin:0;font-weight:500}
+h3{font-size:16px;margin:0}
+p{margin:0}
+.say{border-left:3px solid var(--accent);padding:2px 0 2px 14px;display:grid;gap:8px}
+.def{background:var(--accent-soft);border-radius:8px;padding:12px 14px}
+.def b{color:var(--accent)}
+.note{font-size:13px;color:var(--muted)}
+.q{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:14px}
+.q .qt{font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer}
+.opt,.btn{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 14px;font-size:15px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:focus-visible,.btn:focus-visible,.chip:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600}
+.fb{border-radius:8px;padding:10px 12px;font-size:15px}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.hint{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.fb.explain{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.tag{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:2px;color:var(--muted)}
+.mood{display:flex;gap:8px;flex-wrap:wrap}
+.mood .opt{min-width:48px;text-align:center}
+.mood .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+figure{margin:0;display:grid;gap:8px}
+figure svg{width:100%;height:auto;max-width:100%;display:block}
+figcaption{font-size:14px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{perspective:600px;height:110px;border:none;background:none;padding:0}
+.card .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;padding:8px;text-align:center;font-size:14px;color:var(--ink)}
+.card .f{background:var(--paper);font-weight:700}
+.card .b{background:var(--accent-soft);transform:rotateY(180deg);font-size:13px}
+.sorter{display:grid;gap:12px}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:15px;display:inline-flex;gap:6px;align-items:center}
+.chip .lab{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.chip.t{border-color:var(--copper)}
+.chip.v{border-color:var(--accent)}
+.chip.right{background:var(--ok-soft);border-color:var(--ok)}
+.chip.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.lab-bench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sample{border:1.5px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;min-width:0}
+.sample h3{font-family:var(--f-mono);font-size:14px}
+.obs{font-size:14px;min-height:3em;color:var(--ink)}
+.obs.empty{color:var(--muted)}
+.tests{display:flex;flex-wrap:wrap;gap:8px}
+textarea{width:100%;min-height:80px;font:inherit;padding:10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.safety{border:1.5px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:12px 14px;display:grid;gap:6px}
+.safety ol{margin:0;padding-left:20px}
+.lights{display:grid;gap:10px}
+.light-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px}
+.light-row span{min-width:0;flex:1 1 220px}
+.light-row .opts .opt{padding:6px 10px;font-size:13px}
+.light-row .opt.sel-g{background:var(--ok-soft);border-color:var(--ok)}
+.light-row .opt.sel-y{background:var(--warn-soft);border-color:var(--warn)}
+.light-row .opt.sel-r{background:var(--bad-soft);border-color:var(--bad)}
+.progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pbox{border-radius:8px;padding:10px;text-align:center}
+.pbox b{display:block;font-family:var(--f-display);font-size:24px;font-variant-numeric:tabular-nums}
+.pbox.g{background:var(--ok-soft)}.pbox.y{background:var(--warn-soft)}.pbox.r{background:var(--bad-soft)}
+.pbox span{font-size:12px;color:var(--muted)}
+ul.hw{margin:0;padding-left:20px;display:grid;gap:6px}
+pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--f-mono);font-size:13px;margin:0;overflow-x:auto}
+@media (max-width:520px){.lab-bench{grid-template-columns:minmax(0,1fr)}.progress{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.card .in{transition:none}html{scroll-behavior:auto}}
+</style>
+
+</head><body>
+<style>
+.rule-list{margin:0;padding-left:20px;display:grid;gap:6px}
+.formula{font-family:var(--f-mono)}
+.chip small{font-size:11px;color:var(--muted)}
+
+.eqrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:18px}
+.term{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+.term button{width:28px;height:28px;border-radius:6px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:16px;line-height:1}
+.term b{min-width:1em;text-align:center;font-family:var(--f-mono);color:var(--copper)}
+.term b.one{color:var(--muted);opacity:.5}
+.arrow,.plus{font-family:var(--f-mono);font-weight:700}
+.vt{width:100%;border-collapse:collapse;font-size:14px}
+.vt th,.vt td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.vt th{background:var(--bg);font-weight:600}
+tr.eqok td{background:var(--ok-soft)} tr.eqno td{background:var(--bad-soft)}
+
+.builder{display:grid;gap:12px;border:1.5px solid var(--line);border-radius:10px;padding:14px}
+.targets{display:flex;flex-wrap:wrap;gap:8px}
+.targets .opt.cur{border-color:var(--accent);background:var(--accent-soft)}
+.targets .opt.built{border-color:var(--ok)}
+.eq{font-family:var(--f-mono);font-size:18px;background:var(--bg);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+.scales{display:flex;justify-content:center}
+
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="tile" aria-hidden="true"><span class="n">§10</span><span class="s">→</span><span class="l">с. 50–53</span></div>
+    <div class="ttl">
+      <h1>Химические уравнения</h1>
+      <p class="sub">Занятие 6 · учебник Габриеляна, Остроумова, Сладкова, 8 класс, §10, с. 50–53</p>
+    </div>
+  </header>
+
+  <nav class="rail" aria-label="Этапы занятия">
+    <a href="#s1" data-st="s1">1 · Привет</a>
+    <a href="#s2" data-st="s2">2 · Разминка</a>
+    <a href="#s3" data-st="s3">3 · Новое</a>
+    <a href="#s4" data-st="s4">4 · Вместе</a>
+    <a href="#s5" data-st="s5">5 · Уравняй</a>
+    <a href="#s6" data-st="s6">6 · Итог</a>
+    <div class="timer"><span id="clock">35:00</span><button class="btn" id="timerBtn" type="button">Старт</button></div>
+  </nav>
+
+  <section class="stage" id="s1">
+    <div class="stage-h"><span class="min">3 минуты</span><h2>Привет! Как настрой?</h2></div>
+    <div class="say"><p>Привет! Мы научились узнавать реакции. Сегодня научимся их записывать — химическими уравнениями.</p><p>Как ты себя чувствуешь сегодня, от 1 до 5?</p></div>
+    <div class="mood" id="mood" role="group" aria-label="Настрой от 1 до 5"></div>
+    <p id="moodFb" class="note" hidden></p>
+    <div id="q-riddle"></div>
+  </section>
+  <section class="stage" id="s2">
+    <div class="stage-h"><span class="min">5 минут</span><h2>Разминка: §9</h2></div>
+    <div class="say"><p>Вспомним химические реакции. Три вопроса.</p></div>
+    <div id="q-r0"></div><div id="q-r1" hidden></div><div id="q-r2" hidden></div>
+  </section>
+  <section class="stage" id="s3">
+    <div class="stage-h"><span class="min">10 минут</span><h2>Новое: закон и уравнения</h2></div>
+    <div id="step0" class="say"><h3>Шаг 1. Закон сохранения массы веществ</h3>
+<p>М. В. Ломоносов проводил опыты в запаянных сосудах и обнаружил, что масса при реакциях не меняется. Позже это подтвердил А. Лавуазье.</p>
+<div class="def"><b>Закон сохранения массы веществ:</b> масса веществ, вступивших в реакцию, равна массе веществ, образовавшихся в результате неё.</div>
+<p>Почему? При реакции атомы не исчезают и не появляются — они только <b>перегруппировываются</b>. Сколько атомов каждого элемента было, столько и осталось.</p></div>
+    <div id="q-n0"></div>
+    <div id="step1" hidden class="say"><h3>Шаг 2. Химическое уравнение</h3>
+<div class="def"><b>Химическое уравнение</b> — условная запись химической реакции с помощью химических формул и коэффициентов.</div>
+<p>Слева пишут формулы <b>исходных веществ</b>, справа — <b>продуктов</b>, между ними — стрелку:</p>
+<p class="eq">2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O</p>
+<p>Читаем: «два аш-два плюс о-два равно два аш-два-о». Коэффициенты (большие цифры) показывают число молекул.</p></div>
+    <div id="q-n1" hidden></div>
+    <div id="step2" hidden class="say"><h3>Шаг 3. Расставляем коэффициенты</h3>
+<p>По закону сохранения массы атомов каждого элемента слева и справа должно быть <b>поровну</b>. Сначала пишем схему: H<sub>2</sub> + O<sub>2</sub> → H<sub>2</sub>O.</p>
+<ol class="rule-list">
+<li>Считаем кислород: слева 2, справа 1. Ставим 2 перед водой: H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O.</li>
+<li>Теперь водород: справа 2 · 2 = 4, слева 2. Ставим 2 перед H<sub>2</sub>: 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O.</li>
+<li>Проверяем: H — 4 и 4, O — 2 и 2. Уравнено!</li>
+</ol>
+<p>Важно: <b>индексы менять нельзя</b> — иначе получится другое вещество. Меняем только коэффициенты.</p></div>
+    <div id="q-n2" hidden></div>
+  </section>
+  <section class="stage" id="s4">
+    <div class="stage-h"><span class="min">8 минут</span><h2>Решаем вместе</h2></div>
+    <div id="w4"></div>
+    <div id="q-p0" hidden></div><div id="q-p1" hidden></div><div id="q-p2" hidden></div>
+    <div class="q" id="open1" hidden>
+      <span class="qt">Задание 5. Объясни своими словами, почему в уравнении можно менять коэффициенты, но нельзя менять индексы.</span>
+      <textarea id="open1Txt" placeholder="Коэффициенты можно, потому что…, а индексы…"></textarea>
+      <div class="opts"><button class="btn" type="button" id="open1Btn">Сравнить с образцом</button></div>
+      <div id="open1Fb"></div>
+    </div>
+  </section>
+  <section class="stage" id="s5">
+    <div class="stage-h"><span class="min">6 минут</span><h2>Тренажёр: уравняй реакцию</h2></div>
+    <div class="say"><p><b>Цель.</b> Научиться расставлять коэффициенты.</p><p><b>Что делать.</b> Кнопками −/+ меняй коэффициенты. Таблица внизу показывает атомы: зелёная строка — поровну, красная — нет. Когда всё зелёное, нажми «Проверить».</p></div>
+    <div id="w5"></div>
+    <div id="q-exp" hidden></div>
+    <div class="safety"><b>Дома: опыт Ломоносова на кухонных весах — со взрослым</b>
+<ol>
+<li>Налей в пластиковую бутылку немного столового уксуса (9 %). В воздушный шарик насыпь чайную ложку соды.</li>
+<li>Надень шарик на горлышко, не высыпая соду. Взвесь всё на кухонных весах.</li>
+<li>Подними шарик — сода высыпется, пойдёт реакция, шарик надуется. Снова взвесь. Изменилась ли масса?</li>
+<li>Ничего не пробуй на вкус, работай над раковиной. Уксусную эссенцию не брать!</li>
+</ol></div>
+  </section>
+  <section class="stage" id="s6">
+    <div class="stage-h"><span class="min">3 минуты</span><h2>Итог и самостоятельная работа</h2></div>
+    <div class="say"><p>Объясни своими словами закон сохранения массы веществ. Одно-два предложения.</p></div>
+    <textarea id="ownWords" placeholder="Масса веществ до реакции…"></textarea>
+    <h3>Как получается? Светофор</h3>
+    <div class="lights" id="lights"></div>
+    <h3>Твой прогресс на этом занятии</h3>
+    <div class="progress">
+      <div class="pbox g"><b id="pG">0</b><span>сама, с первого раза</span></div>
+      <div class="pbox y"><b id="pY">0</b><span>с подсказкой</span></div>
+      <div class="pbox r"><b id="pR">0</b><span>разобрали вместе</span></div>
+    </div>
+    <p id="pNext" class="note"></p>
+
+    <h3>Самостоятельная работа (10–15 минут)</h3>
+    <ul class="hw">
+      <li><b>Учебник:</b> прочитай §10 (с. 50–53), выпиши закон сохранения массы и определение химического уравнения.</li>
+      <li><b>Тренажёр:</b> уравняй все 5 реакций в тренажёре.</li>
+      <li><b>Тест ниже:</b> 4 вопроса с проверкой.</li>
+      <li><b>Опыт со взрослым:</b> бутылка, шарик, сода и уксус на кухонных весах. Запиши массу до и после.</li>
+      <li><b>Звёздочка (по желанию):</b> уравняй: P + O₂ → P₂O₅.</li>
+    </ul>
+    <div id="q-h0"></div><div id="q-h1"></div><div id="q-h2"></div><div id="q-h3"></div>
+
+    <h3>Отчёт для репетитора</h3>
+    <p class="note">Скопируй и пришли в чат вместе с результатами взвешивания и ответом на звёздочку.</p>
+    <pre class="summary" id="summary"></pre>
+    <div class="opts"><button class="btn primary" type="button" id="copyBtn">Скопировать отчёт</button><span id="copyFb" class="note"></span></div>
+  </section>
+</div>
+
+<script>
+var L = {"num": 6, "par": "§10", "title": "Химические уравнения", "next": "§11 «Типы химических реакций»", "s1": {"min": "3 минуты", "h": "Привет! Как настрой?", "say": "<p>Привет! Мы научились узнавать реакции. Сегодня научимся их записывать — химическими уравнениями.<\/p>", "riddle": {"id": "riddle", "text": "Загадка: в закрытой банке сожгли спичку. Как изменится масса банки со всем содержимым?", "options": [{"t": "Не изменится", "ok": true}, {"t": "Уменьшится — спичка ведь сгорела", "hint": "Сгорела — но куда делись её атомы? Банка закрыта."}, {"t": "Увеличится", "hint": "Откуда могли взяться новые атомы в закрытой банке?"}], "why": "Точно! Атомы никуда не исчезают и ниоткуда не берутся — они только перегруппировываются. Это закон сохранения массы веществ.", "explain": "В закрытой банке масса не меняется: атомы спички и кислорода превратились в газы и золу, но все остались в банке.", "hint": "", "errType": "понятие", "err": ""}}, "s2": {"min": "5 минут", "h": "Разминка: §9", "say": "<p>Вспомним химические реакции. Три вопроса.<\/p>", "qs": [{"id": "r1", "text": "1. Что такое химическая реакция?", "options": [{"t": "Превращение одних веществ в другие", "ok": true}, {"t": "Изменение агрегатного состояния", "hint": "Это физическое явление."}, {"t": "Смешивание веществ"}], "why": "Верно.", "explain": "Химическая реакция — превращение одних веществ в другие.", "hint": "Что главное в химическом явлении?", "errType": "понятие", "err": "§9 определение реакции"}, {"id": "r2", "text": "2. Какой признак реакции при горении свечи?", "options": [{"t": "Выделение тепла и света", "ok": true}, {"t": "Выпадение осадка"}, {"t": "Изменение формы", "hint": "Это не признак химической реакции."}], "why": "Верно.", "explain": "Горение — экзотермическая реакция, с выделением тепла и света.", "hint": "Что ты чувствуешь и видишь рядом со свечой?", "errType": "признаки реакций", "err": "§9 признаки реакций"}, {"id": "r3", "text": "3. Как называют вещества, которые образуются в реакции?", "options": [{"t": "Продукты реакции", "ok": true}, {"t": "Исходные вещества", "hint": "Это те, что вступают в реакцию."}, {"t": "Индексы"}], "why": "Верно.", "explain": "Исходные вещества вступают в реакцию, а образуются продукты реакции.", "hint": "Исходные вещества превращаются в…", "errType": "понятие", "err": "§9 продукты реакции"}]}, "s3": {"min": "10 минут", "h": "Новое: закон и уравнения", "steps": [{"html": "<h3>Шаг 1. Закон сохранения массы веществ<\/h3>\n<p>М. В. Ломоносов проводил опыты в запаянных сосудах и обнаружил, что масса при реакциях не меняется. Позже это подтвердил А. Лавуазье.<\/p>\n<div class=\"def\"><b>Закон сохранения массы веществ:<\/b> масса веществ, вступивших в реакцию, равна массе веществ, образовавшихся в результате неё.<\/div>\n<p>Почему? При реакции атомы не исчезают и не появляются — они только <b>перегруппировываются<\/b>. Сколько атомов каждого элемента было, столько и осталось.<\/p>", "q": {"id": "n0", "text": "4 г водорода прореагировали с 32 г кислорода. Сколько граммов воды образовалось?", "options": [{"t": "36 г", "ok": true}, {"t": "32 г", "hint": "А водород куда делся? Его атомы тоже вошли в воду."}, {"t": "28 г"}], "why": "Верно: 4 + 32 = 36 г.", "explain": "По закону сохранения массы: масса продуктов = масса исходных веществ = 4 + 32 = 36 г.", "hint": "Сложи массы исходных веществ.", "errType": "закон сохранения массы", "err": "закон сохранения массы"}}, {"html": "<h3>Шаг 2. Химическое уравнение<\/h3>\n<div class=\"def\"><b>Химическое уравнение<\/b> — условная запись химической реакции с помощью химических формул и коэффициентов.<\/div>\n<p>Слева пишут формулы <b>исходных веществ<\/b>, справа — <b>продуктов<\/b>, между ними — стрелку:<\/p>\n<p class=\"eq\">2H<sub>2<\/sub> + O<sub>2<\/sub> → 2H<sub>2<\/sub>O<\/p>\n<p>Читаем: «два аш-два плюс о-два равно два аш-два-о». Коэффициенты (большие цифры) показывают число молекул.<\/p>", "q": {"id": "n1", "text": "Что пишут в левой части уравнения?", "options": [{"t": "Формулы исходных веществ", "ok": true}, {"t": "Формулы продуктов реакции", "hint": "Продукты пишут справа от стрелки."}, {"t": "Признаки реакции"}], "why": "Верно: слева — исходные вещества, справа — продукты.", "explain": "Левая часть — исходные вещества, правая — продукты реакции.", "hint": "Реакцию читают слева направо: что было → что стало.", "errType": "понятие", "err": "части уравнения"}}, {"html": "<h3>Шаг 3. Расставляем коэффициенты<\/h3>\n<p>По закону сохранения массы атомов каждого элемента слева и справа должно быть <b>поровну<\/b>. Сначала пишем схему: H<sub>2<\/sub> + O<sub>2<\/sub> → H<sub>2<\/sub>O.<\/p>\n<ol class=\"rule-list\">\n<li>Считаем кислород: слева 2, справа 1. Ставим 2 перед водой: H<sub>2<\/sub> + O<sub>2<\/sub> → 2H<sub>2<\/sub>O.<\/li>\n<li>Теперь водород: справа 2 · 2 = 4, слева 2. Ставим 2 перед H<sub>2<\/sub>: 2H<sub>2<\/sub> + O<sub>2<\/sub> → 2H<sub>2<\/sub>O.<\/li>\n<li>Проверяем: H — 4 и 4, O — 2 и 2. Уравнено!<\/li>\n<\/ol>\n<p>Важно: <b>индексы менять нельзя<\/b> — иначе получится другое вещество. Меняем только коэффициенты.<\/p>", "q": {"id": "n2", "text": "Как уравнять схему H₂ + O₂ → H₂O нельзя?", "options": [{"t": "Исправить формулу воды на H₂O₂", "ok": true}, {"t": "Поставить коэффициенты 2H₂ + O₂ → 2H₂O", "hint": "Это как раз правильный способ."}, {"t": "Посчитать атомы слева и справа", "hint": "Это нужный шаг."}], "why": "Верно: H₂O₂ — это уже перекись водорода, другое вещество. Индексы трогать нельзя.", "explain": "Менять индексы нельзя: H₂O₂ — другое вещество (перекись водорода). Уравнивают только коэффициентами.", "hint": "Что будет, если изменить формулу вещества?", "errType": "перепутаны индекс и коэффициент", "err": "индексы в уравнениях"}}]}, "s4": {"min": "8 минут", "h": "Решаем вместе", "widget": {"type": "sorter", "key": "sort", "title": "Задание 1. Уравнено или нет?", "note": "Посчитай атомы слева и справа. Нажимай: один раз — «уравнено», второй — «не уравнено». Потом «Проверить».", "labels": [["y", "✓ — уравнено", "✓"], ["n", "✗ — не уравнено", "✗"]], "items": [["2H₂ + O₂ → 2H₂O", "", "y"], ["Mg + O₂ → MgO", "", "n"], ["Fe + S → FeS", "", "y"], ["C + O₂ → CO₂", "", "y"], ["H₂ + Cl₂ → HCl", "", "n"], ["2Cu + O₂ → 2CuO", "", "y"], ["Al + O₂ → Al₂O₃", "", "n"], ["2Na + Cl₂ → 2NaCl", "", "y"]], "okText": "Отлично! Ты проверяешь уравнения как настоящий химик.", "hint": "Для каждого элемента сравни: сколько атомов слева, сколько справа?", "explain": "Не уравнены: Mg + O₂ → MgO (кислорода 2 и 1), H₂ + Cl₂ → HCl (по 2 и по 1), Al + O₂ → Al₂O₃. Остальные уравнены.", "errType": "подсчёт атомов", "err": "проверка уравнений"}, "qs": [{"id": "p1", "text": "Задание 2. Какой коэффициент нужен перед HCl: H₂ + Cl₂ → ?HCl", "options": [{"t": "2", "ok": true}, {"t": "1", "hint": "Слева 2 атома водорода, а справа в одной HCl — один."}, {"t": "4"}], "why": "Верно: H₂ + Cl₂ → 2HCl.", "explain": "Слева по 2 атома H и Cl. В одной молекуле HCl по 1, значит нужно 2HCl.", "hint": "Сколько атомов водорода слева?", "errType": "коэффициенты", "err": "расстановка коэффициентов"}, {"id": "p2", "text": "Задание 3. Сколько атомов кислорода в правой части: 2H₂ + O₂ → 2H₂O?", "options": [{"t": "2", "ok": true}, {"t": "1", "hint": "Перед водой стоит коэффициент 2."}, {"t": "4", "hint": "Посчитай кислород, а не водород."}], "why": "Верно: 2 молекулы по 1 атому.", "explain": "Коэффициент 2 · 1 атом O = 2 атома кислорода, столько же, сколько слева.", "hint": "Умножь коэффициент на индекс кислорода.", "errType": "подсчёт атомов", "err": "подсчёт атомов в уравнении"}, {"id": "p3", "text": "Задание 4. 24 г магния сгорели в 16 г кислорода. Масса оксида магния:", "options": [{"t": "40 г", "ok": true}, {"t": "24 г"}, {"t": "8 г", "hint": "Массы не вычитаются — продукты содержат атомы обоих веществ."}], "why": "Верно: 24 + 16 = 40 г.", "explain": "Закон сохранения массы: 24 + 16 = 40 г оксида магния.", "hint": "Вспомни закон сохранения массы.", "errType": "закон сохранения массы", "err": "закон сохранения массы"}], "open": {"q": "Задание 5. Объясни своими словами, почему в уравнении можно менять коэффициенты, но нельзя менять индексы.", "ph": "Коэффициенты можно, потому что…, а индексы…", "sample": "Коэффициент показывает, сколько молекул вещества участвует в реакции, — их число можно подобрать. Индекс — часть формулы: если его изменить, получится другое вещество.", "label": "Коэффициенты и индексы в уравнении"}}, "s5": {"min": "6 минут", "h": "Тренажёр: уравняй реакцию", "say": "<p><b>Цель.<\/b> Научиться расставлять коэффициенты.<\/p><p><b>Что делать.<\/b> Кнопками −/+ меняй коэффициенты. Таблица внизу показывает атомы: зелёная строка — поровну, красная — нет. Когда всё зелёное, нажми «Проверить».<\/p>", "widget": {"type": "custom", "name": "balance", "key": "bal1"}, "q": {"id": "exp", "text": "С какого элемента удобно начинать уравнивать, если в схеме есть кислород и металл?", "options": [{"t": "С того, где больше атомов и сложнее, обычно с кислорода, затем — металл", "ok": true}, {"t": "Всегда с водорода"}, {"t": "Порядок не важен, можно ставить любые числа", "hint": "Числа подбирают, а не ставят случайно: атомов должно стать поровну."}], "why": "Верно: уравняли кислород — потом подгоняем остальное.", "explain": "Удобно начинать с элемента, у которого атомов больше или индекс сложнее (часто кислород), а затем уравнять остальные.", "hint": "Вспомни, как мы уравнивали 4Al + 3O₂ → 2Al₂O₃.", "errType": "алгоритм", "err": "порядок уравнивания"}, "safety": "<b>Дома: опыт Ломоносова на кухонных весах — со взрослым<\/b>\n<ol>\n<li>Налей в пластиковую бутылку немного столового уксуса (9 %). В воздушный шарик насыпь чайную ложку соды.<\/li>\n<li>Надень шарик на горлышко, не высыпая соду. Взвесь всё на кухонных весах.<\/li>\n<li>Подними шарик — сода высыпется, пойдёт реакция, шарик надуется. Снова взвесь. Изменилась ли масса?<\/li>\n<li>Ничего не пробуй на вкус, работай над раковиной. Уксусную эссенцию не брать!<\/li>\n<\/ol>"}, "s6": {"own": {"q": "Объясни своими словами закон сохранения массы веществ. Одно-два предложения.", "ph": "Масса веществ до реакции…", "label": "Закон сохранения массы своими словами"}, "lights": ["Я понимаю закон сохранения массы", "Я читаю химическое уравнение", "Я расставляю коэффициенты"], "hw": ["<b>Учебник:<\/b> прочитай §10 (с. 50–53), выпиши закон сохранения массы и определение химического уравнения.", "<b>Тренажёр:<\/b> уравняй все 5 реакций в тренажёре.", "<b>Тест ниже:<\/b> 4 вопроса с проверкой.", "<b>Опыт со взрослым:<\/b> бутылка, шарик, сода и уксус на кухонных весах. Запиши массу до и после.", "<b>Звёздочка (по желанию):<\/b> уравняй: P + O₂ → P₂O₅."], "report_note": "Скопируй и пришли в чат вместе с результатами взвешивания и ответом на звёздочку.", "tests": [{"id": "h1", "text": "Тест 1. Кто открыл закон сохранения массы веществ?", "options": [{"t": "М. В. Ломоносов", "ok": true}, {"t": "Д. И. Менделеев", "hint": "Менделеев создал периодическую таблицу."}, {"t": "Й. Я. Берцелиус"}], "why": "Верно, а позже его подтвердил Лавуазье.", "explain": "Закон сохранения массы открыл М. В. Ломоносов, затем — А. Лавуазье.", "hint": "Он проводил опыты в запаянных сосудах.", "errType": "история химии", "err": "автор закона (тест)"}, {"id": "h2", "text": "Тест 2. Какой коэффициент нужен перед MgO: 2Mg + O₂ → ?MgO", "options": [{"t": "2", "ok": true}, {"t": "1"}, {"t": "4"}], "why": "Верно.", "explain": "Слева 2 атома магния и 2 атома кислорода. В MgO по одному — нужно 2MgO.", "hint": "Посчитай магний слева.", "errType": "коэффициенты", "err": "коэффициенты (тест)"}, {"id": "h3", "text": "Тест 3. Что нельзя менять при уравнивании?", "options": [{"t": "Индексы", "ok": true}, {"t": "Коэффициенты"}, {"t": "Порядок, в котором считаем элементы"}], "why": "Верно: изменение индекса превращает вещество в другое.", "explain": "Индексы — часть формулы вещества, их менять нельзя. Уравнивают коэффициентами.", "hint": "Что изменит само вещество?", "errType": "перепутаны индекс и коэффициент", "err": "индексы (тест)"}, {"id": "h4", "text": "Тест 4. 56 г железа прореагировали с 32 г серы. Масса сульфида железа:", "options": [{"t": "88 г", "ok": true}, {"t": "56 г"}, {"t": "24 г"}], "why": "Верно: 56 + 32 = 88.", "explain": "Закон сохранения массы: 56 + 32 = 88 г.", "hint": "Сложи массы исходных веществ.", "errType": "закон сохранения массы", "err": "закон сохранения массы (тест)"}]}};
+var CUSTOM = {
+  "balance": function(api, mount, onDone){
+  var $=api.$, el=api.el, cfg={"title": "Тренажёр: расставь коэффициенты", "eqs": [{"k": "h2o", "left": [["H<sub>2</sub>", {"H": 2}], ["O<sub>2</sub>", {"O": 2}]], "right": [["H<sub>2</sub>O", {"H": 2, "O": 1}]], "ans": [2, 1, 2], "note": "2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O. Кислорода слева 2 атома — ставим 2 перед водой. Теперь водорода справа 4 — ставим 2 перед H<sub>2</sub>."}, {"k": "mgo", "left": [["Mg", {"Mg": 1}], ["O<sub>2</sub>", {"O": 2}]], "right": [["MgO", {"Mg": 1, "O": 1}]], "ans": [2, 1, 2], "note": "2Mg + O<sub>2</sub> → 2MgO. Два атома кислорода слева — две молекулы MgO справа — два атома магния слева."}, {"k": "fes", "left": [["Fe", {"Fe": 1}], ["S", {"S": 1}]], "right": [["FeS", {"Fe": 1, "S": 1}]], "ans": [1, 1, 1], "note": "Fe + S → FeS. Здесь атомов уже поровну — коэффициенты не нужны (все равны 1)."}, {"k": "cuo", "left": [["Cu", {"Cu": 1}], ["O<sub>2</sub>", {"O": 2}]], "right": [["CuO", {"Cu": 1, "O": 1}]], "ans": [2, 1, 2], "note": "2Cu + O<sub>2</sub> → 2CuO. Так медь чернеет при нагревании на воздухе."}, {"k": "al2o3", "left": [["Al", {"Al": 1}], ["O<sub>2</sub>", {"O": 2}]], "right": [["Al<sub>2</sub>O<sub>3</sub>", {"Al": 2, "O": 3}]], "ans": [4, 3, 2], "note": "4Al + 3O<sub>2</sub> → 2Al<sub>2</sub>O<sub>3</sub>. Кислород: НОК(2, 3) = 6, значит 3O<sub>2</sub> и 2Al<sub>2</sub>O<sub>3</sub>. Тогда алюминия справа 4 — ставим 4Al."}]}, box=$(mount), cur=0, coef=[], solved={}, tries={};
+  box.innerHTML='<div class="builder"><h3>'+cfg.title+'</h3><div class="targets"></div><div class="eqrow"></div><div class="atable"></div>'+
+    '<div class="opts"><button class="btn primary" type="button">Проверить</button></div><div></div></div>';
+  var tW=box.querySelector('.targets'), row=box.querySelector('.eqrow'), at=box.querySelector('.atable'), fb=box.querySelector('.builder > div:last-child');
+  cfg.eqs.forEach(function(e,i){var b=el('button','opt','Уравнение '+(i+1)); b.type='button'; b.addEventListener('click',function(){cur=i; reset(); draw()}); tW.appendChild(b)});
+  function sp(){var e=cfg.eqs[cur]; return e.left.concat(e.right)}
+  function reset(){coef=sp().map(function(){return 1}); fb.innerHTML=''; fb.className=''}
+  function count(side){var e=cfg.eqs[cur], off=side==='l'?0:e.left.length, list=side==='l'?e.left:e.right, c={};
+    list.forEach(function(s,i){Object.keys(s[1]).forEach(function(a){c[a]=(c[a]||0)+s[1][a]*coef[off+i]})}); return c}
+  function draw(){
+    tW.querySelectorAll('.opt').forEach(function(b,i){b.classList.toggle('cur',i===cur); b.classList.toggle('built',!!solved[i])});
+    var e=cfg.eqs[cur]; row.innerHTML='';
+    sp().forEach(function(s,i){
+      if(i===e.left.length) row.appendChild(el('span','arrow','→'));
+      else if(i>0) row.appendChild(el('span','plus','+'));
+      var g=el('span','term'), mi=el('button',null,'−'), v=el('b',coef[i]>1?null:'one',String(coef[i])), pl=el('button',null,'+');
+      mi.type=pl.type='button'; mi.setAttribute('aria-label','Уменьшить коэффициент'); pl.setAttribute('aria-label','Увеличить коэффициент');
+      mi.addEventListener('click',function(){if(coef[i]>1){coef[i]--; draw()}}); pl.addEventListener('click',function(){if(coef[i]<8){coef[i]++; draw()}});
+      var f=el('span','formula',s[0]); g.appendChild(mi); g.appendChild(v); g.appendChild(f); g.appendChild(pl); row.appendChild(g);
+    });
+    var l=count('l'), r=count('r'), els=Object.keys(l).concat(Object.keys(r)).filter(function(x,i,a){return a.indexOf(x)===i});
+    at.innerHTML='<table class="vt"><tr><th>Атомы</th><th>Слева</th><th>Справа</th></tr>'+els.map(function(a){var okk=(l[a]||0)===(r[a]||0);
+      return '<tr><td>'+a+'</td><td>'+(l[a]||0)+'</td><td>'+(r[a]||0)+'</td></tr>'.replace('<tr>','<tr class="'+(okk?'eqok':'eqno')+'">')}).join('')+'</table>';
+    at.querySelectorAll('tr').forEach(function(tr,i){ if(i>0){ var c=tr.children; var okk=c[1].textContent===c[2].textContent; tr.className=okk?'eqok':'eqno' } });
+  }
+  box.querySelector('.btn').addEventListener('click',function(){
+    var l=count('l'), r=count('r'), e=cfg.eqs[cur], key='bal'+(cur+1);
+    var bal=Object.keys(l).every(function(a){return l[a]===r[a]}) && Object.keys(r).every(function(a){return l[a]===r[a]});
+    var minimal=coef.join(',')===e.ans.join(',');
+    if(bal && minimal){
+      solved[cur]=1; if(!api.stats[key]) api.stats[key]=tries[cur]?'y':'g';
+      fb.className='fb ok'; fb.innerHTML='<span class="tag">Уравнено</span>'+e.note; api.update(); draw();
+      if(Object.keys(solved).length>=Math.min(3,cfg.eqs.length) && onDone){onDone(); onDone=null}
+      return;
+    }
+    tries[cur]=(tries[cur]||0)+1;
+    if(bal){ fb.className='fb hint'; fb.innerHTML='<span class="tag">Почти</span>Атомов поровну, но коэффициенты можно сократить: возьми наименьшие.'; return }
+    if(tries[cur]>=2){ if(!api.stats[key]){api.stats[key]='r'; api.errs.push('расстановка коэффициентов')}
+      fb.className='fb explain'; fb.innerHTML='<span class="tag">Разберём · коэффициенты</span>'+e.note; }
+    else { fb.className='fb hint'; fb.innerHTML='<span class="tag">Подсказка</span>Смотри на красные строки таблицы: каких атомов не хватает слева или справа? Начни с элемента, у которого больше всего атомов, а кислород и водород уравнивай последними.'; }
+  });
+  api.report(function(){return 'Уравнено уравнений: '+Object.keys(solved).length+' из '+cfg.eqs.length});
+  reset(); draw();
+}
+};
+(function(){
+  // Общий «движок» урока. Данные урока — в объекте L (вставляется генератором), свои виджеты — в CUSTOM.
+  var stats = {}, errs = [], mood = null, reportHooks = [];
+  function $(id){return document.getElementById(id)}
+  function el(tag, cls, html){var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e}
+  function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t} return a}
+  function reveal(id){var e=$(id); if(e) e.hidden=false}
+
+  function mcq(mount, q, onDone){
+    var box=el('div','q'); box.appendChild(el('span','qt',q.text));
+    var opts=el('div','opts'); box.appendChild(opts);
+    var fb=el('div'); box.appendChild(fb);
+    var tries=0, done=false;
+    shuffle(q.options).forEach(function(o){
+      var b=el('button','opt',o.t); b.type='button'; if(o.ok) b.dataset.ok='1';
+      b.addEventListener('click',function(){
+        if(done) return;
+        if(o.ok){
+          done=true; b.classList.add('right'); stats[q.id]=tries===0?'g':'y';
+          fb.className='fb ok'; fb.innerHTML='<span class="tag">'+(tries===0?'Верно':'Верно, с подсказкой')+'</span>'+q.why;
+          lock(); update(); if(onDone) onDone();
+        } else {
+          tries++; b.classList.add('wrong'); b.disabled=true;
+          if(tries===1){ fb.className='fb hint'; fb.innerHTML='<span class="tag">Подсказка</span>'+(o.hint||q.hint); }
+          else {
+            done=true; stats[q.id]='r'; if(q.err) errs.push(q.err);
+            fb.className='fb explain'; fb.innerHTML='<span class="tag">Разберём · '+(q.errType||'понятие')+'</span>'+q.explain;
+            var r=opts.querySelector('[data-ok="1"]'); if(r) r.classList.add('right');
+            lock(); update(); if(onDone) onDone();
+          }
+        }
+      });
+      opts.appendChild(b);
+    });
+    function lock(){opts.querySelectorAll('button').forEach(function(x){x.disabled=true})}
+    var m=$(mount); m.innerHTML=''; m.appendChild(box);
+  }
+
+  // цепочка вопросов: следующий показывается после ответа на предыдущий
+  function chain(prefix, qs, onAll){
+    qs.forEach(function(q,i){
+      mcq(prefix+i, q, function(){ if(i+1<qs.length) reveal(prefix+(i+1)); else if(onAll) onAll(); });
+    });
+  }
+
+  // сортировка по двум (или трём) корзинам: нажатие переключает метку по кругу
+  function sorter(mount, w, onDone){
+    var box=$(mount), sel={}, tries=0;
+    box.innerHTML='<div class="sorter"><h3>'+w.title+'</h3><p class="note">'+w.note+'</p><div class="legend">'+
+      w.labels.map(function(l){return '<span>'+l[1]+'</span>'}).join('')+'</div><div class="pool"></div>'+
+      '<div class="opts"><button class="btn primary" type="button">Проверить</button></div><div></div></div>';
+    var pool=box.querySelector('.pool'), btn=box.querySelector('.btn'), fb=box.querySelector('.sorter > div:last-child');
+    var cls=['t','v','t'];
+    shuffle(w.items).forEach(function(it){
+      var c=el('button','chip'); c.type='button';
+      c.innerHTML='<span>'+it[0]+(it[1]?' <small>('+it[1]+')</small>':'')+'</span>'; var lab=el('span','lab','?'); c.appendChild(lab);
+      c.addEventListener('click',function(){
+        var k=w.labels.map(function(l){return l[0]}), cur=sel[it[0]], i=cur==null?0:k.indexOf(cur)+1;
+        sel[it[0]]= i<k.length ? k[i] : null;
+        c.classList.remove('t','v','right','wrong');
+        if(sel[it[0]]!=null){ c.classList.add(cls[k.indexOf(sel[it[0]])]); lab.textContent=w.labels[k.indexOf(sel[it[0]])][2]; } else lab.textContent='?';
+      });
+      c._it=it; pool.appendChild(c);
+    });
+    btn.addEventListener('click',function(){
+      var wrong=[], empty=0;
+      pool.querySelectorAll('.chip').forEach(function(c){
+        var it=c._it; c.classList.remove('right','wrong');
+        if(sel[it[0]]==null){empty++; return}
+        if(sel[it[0]]===it[2]) c.classList.add('right'); else {c.classList.add('wrong'); wrong.push(it[0])}
+      });
+      if(empty){fb.className='fb hint'; fb.innerHTML='<span class="tag">Не всё</span>Осталось без ответа: '+empty+'. Отметь все карточки.'; return}
+      tries++;
+      if(!wrong.length){
+        if(!stats[w.key]) stats[w.key]=tries===1?'g':'y';
+        fb.className='fb ok'; fb.innerHTML='<span class="tag">Всё верно</span>'+w.okText; update(); if(onDone) onDone();
+      } else if(tries===1){
+        fb.className='fb hint'; fb.innerHTML='<span class="tag">Подсказка</span>Ошибки: '+wrong.join(', ')+'. '+w.hint+' Исправь и проверь ещё раз.';
+      } else {
+        if(!stats[w.key]){ stats[w.key]='r'; errs.push(w.err+': '+wrong.join(', ')); }
+        fb.className='fb explain'; fb.innerHTML='<span class="tag">Разберём · '+w.errType+'</span>'+w.explain; update(); if(onDone) onDone();
+      }
+    });
+  }
+
+  // карточки-перевёртыши
+  function cards(mount, w){
+    var box=$(mount), seen={};
+    box.innerHTML='<h3>'+w.title+'</h3><p class="note">'+w.note+'</p><div class="cards"></div><p class="note" aria-live="polite"></p>';
+    var wrap=box.querySelector('.cards'), cnt=box.querySelector('p.note:last-child');
+    w.cards.forEach(function(c,i){
+      var b=el('button','card'); b.type='button'; b.setAttribute('aria-label','Карточка: '+c[0].replace(/<[^>]+>/g,''));
+      b.innerHTML='<div class="in"><div class="f">'+c[0]+'</div><div class="b">'+c[1]+'</div></div>';
+      b.addEventListener('click',function(){b.classList.toggle('flip'); seen[i]=1; cnt.textContent='Перевёрнуто: '+Object.keys(seen).length+' из '+w.cards.length});
+      wrap.appendChild(b);
+    });
+  }
+
+  function widget(mount, w, onDone){
+    if(!w){ if(onDone) onDone(); return }
+    if(w.type==='sorter') sorter(mount, w, onDone);
+    else if(w.type==='cards'){ cards(mount, w); if(onDone) onDone(); }
+    else if(w.type==='custom') CUSTOM[w.name](API, mount, onDone);
+  }
+
+  var API = {stats:stats, errs:errs, $:$, el:el, shuffle:shuffle, reveal:reveal, mcq:mcq, update:function(){update()},
+             report:function(fn){reportHooks.push(fn)}};
+
+  // ---------- 1. Привет ----------
+  var moodBox=$('mood');
+  [1,2,3,4,5].forEach(function(n){
+    var b=el('button','opt',String(n)); b.type='button'; b.setAttribute('aria-label','Настрой '+n);
+    b.addEventListener('click',function(){
+      mood=n; moodBox.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel')}); b.classList.add('sel');
+      var f=$('moodFb'); f.hidden=false;
+      f.textContent = n<=2 ? 'Спасибо, что сказала. Пойдём спокойно и небольшими шагами.' : n===3 ? 'Хорошо, начнём с загадки.' : 'Отлично, тогда сразу загадка!';
+      update();
+    });
+    moodBox.appendChild(b);
+  });
+  mcq('q-riddle', L.s1.riddle);
+
+  // ---------- 2. Разминка ----------
+  chain('q-r', L.s2.qs);
+
+  // ---------- 3. Новое: шаги ----------
+  L.s3.steps.forEach(function(st,i){
+    mcq('q-n'+i, st.q, function(){ if(i+1<L.s3.steps.length){ reveal('step'+(i+1)); reveal('q-n'+(i+1)); } });
+  });
+
+  // ---------- 4. Вместе ----------
+  widget('w4', L.s4.widget, function(){ reveal('q-p0') });
+  chain('q-p', L.s4.qs, function(){ reveal('open1') });
+  $('open1Btn').addEventListener('click',function(){
+    var v=$('open1Txt').value.trim(), fb=$('open1Fb');
+    if(!v){fb.className='fb hint'; fb.innerHTML='<span class="tag">Попробуй сама</span>Сначала напиши свой ответ, потом сравним.'; return}
+    fb.className='fb ok'; fb.innerHTML='<span class="tag">Образец</span>'+L.s4.open.sample+' Проверь, есть ли это в твоём ответе. Репетитор посмотрит его в отчёте.';
+    update();
+  });
+
+  // ---------- 5. Модели / опыт ----------
+  widget('w5', L.s5.widget, function(){ reveal('q-exp') });
+  if(L.s5.q) mcq('q-exp', L.s5.q);
+
+  // ---------- 6. Итог ----------
+  var lights={}, lbox=$('lights');
+  L.s6.lights.forEach(function(s,i){
+    var r=el('div','light-row'); r.appendChild(el('span',null,s));
+    var o=el('div','opts');
+    [['g','получается'],['y','почти'],['r','пока трудно']].forEach(function(c){
+      var b=el('button','opt',c[1]); b.type='button';
+      b.addEventListener('click',function(){lights[i]=c[1]; o.querySelectorAll('.opt').forEach(function(x){x.className='opt'}); b.classList.add('sel-'+c[0]); update()});
+      o.appendChild(b);
+    });
+    r.appendChild(o); lbox.appendChild(r);
+  });
+  L.s6.tests.forEach(function(q,i){ mcq('q-h'+i, q) });
+
+  function ids(list){return list.filter(Boolean).map(function(q){return q.id})}
+  var stageMap={
+    s1:['riddle'], s2:ids(L.s2.qs), s3:L.s3.steps.map(function(s){return s.q.id}),
+    s4:(L.s4.widget&&L.s4.widget.key?[L.s4.widget.key]:[]).concat(ids(L.s4.qs)),
+    s5:(L.s5.widget&&L.s5.widget.key?[L.s5.widget.key]:[]).concat(L.s5.q?[L.s5.q.id]:[]),
+    s6:ids(L.s6.tests)
+  };
+
+  function update(){
+    var g=0,y=0,r=0; Object.keys(stats).forEach(function(k){var v=stats[k]; if(v==='g')g++; else if(v==='y')y++; else r++});
+    $('pG').textContent=g; $('pY').textContent=y; $('pR').textContent=r;
+    $('pNext').textContent = errs.length ? 'Следующий шаг: в разминке следующего занятия повторим — '+errs.join('; ')+'.' : (g+y+r>0 ? 'Пока всё идёт хорошо. Следующее занятие — '+L.next+'.' : '');
+    Object.keys(stageMap).forEach(function(s){var a=document.querySelector('.rail a[data-st="'+s+'"]'); if(stageMap[s].length && stageMap[s].every(function(k){return stats[k]})) a.classList.add('done')});
+    var lines=['Занятие '+L.num+', '+L.par+' «'+L.title+'»','Настрой: '+(mood||'—')+' из 5','Сама: '+g+' · с подсказкой: '+y+' · разобрали: '+r];
+    reportHooks.forEach(function(fn){var s=fn(); if(s) lines.push(s)});
+    L.s6.lights.forEach(function(s,i){lines.push('Светофор — '+s+': '+(lights[i]||'—'))});
+    if(errs.length) lines.push('Повторить: '+errs.join('; '));
+    var ow=$('ownWords').value.trim(); if(ow) lines.push(L.s6.own.label+': '+ow);
+    var o1=$('open1Txt').value.trim(); if(o1) lines.push(L.s4.open.label+': '+o1);
+    $('summary').textContent=lines.join('\n');
+  }
+  ['ownWords','open1Txt'].forEach(function(id){$(id).addEventListener('input',update)});
+  $('copyBtn').addEventListener('click',function(){
+    var t=$('summary').textContent, f=$('copyFb');
+    function selAll(){var r=document.createRange(); r.selectNodeContents($('summary')); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); f.textContent='Текст выделен — скопируй вручную'}
+    try{navigator.clipboard.writeText(t).then(function(){f.textContent='Скопировано'},selAll)}catch(e){selAll()}
+  });
+
+  var left=35*60, iv=null;
+  function draw(){var m=Math.floor(left/60), s=left%60; $('clock').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+  $('timerBtn').addEventListener('click',function(){
+    if(iv){clearInterval(iv); iv=null; this.textContent='Старт'; return}
+    this.textContent='Пауза'; iv=setInterval(function(){ if(left>0){left--; draw()} else {clearInterval(iv); iv=null} },1000);
+  });
+  draw(); update();
+  // внутри Telegram: раскрыть урок на весь экран
+  try{ if(window.Telegram&&Telegram.WebApp){ Telegram.WebApp.ready(); Telegram.WebApp.expand(); } }catch(e){}
+})();
+
+</script>
+</body></html>
