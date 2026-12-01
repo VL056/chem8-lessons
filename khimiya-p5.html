@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>Химия 8: §5 Атомы и молекулы</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column "lab notebook" — a sticky stage rail (6 stages = 35 min), cards for each stage, element-tile motif from the periodic table */
+:root{
+  --bg:#f3f6fa; --paper:#ffffff; --ink:#18233a; --muted:#5b6780; --line:#d9e0ea;
+  --accent:#1f5fbf; --accent-soft:#e3ecfa; --copper:#b8632e;
+  --ok:#1d7a4a; --ok-soft:#e2f3ea; --warn:#a86a00; --warn-soft:#fbf0d9; --bad:#b0342c; --bad-soft:#f9e3e1;
+  --f-display:"Unbounded", "Manrope", system-ui, sans-serif;
+  --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1522; --paper:#171f30; --ink:#e6ebf4; --muted:#9aa6bd; --line:#2a3550;
+  --accent:#7fb0ff; --accent-soft:#1d2c4a; --copper:#e39a68;
+  --ok:#5fd394; --ok-soft:#163327; --warn:#f0c05a; --warn-soft:#3a2f14; --bad:#ff8a80; --bad-soft:#3d1f1d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1522; --paper:#171f30; --ink:#e6ebf4; --muted:#9aa6bd; --line:#2a3550;
+  --accent:#7fb0ff; --accent-soft:#1d2c4a; --copper:#e39a68;
+  --ok:#5fd394; --ok-soft:#163327; --warn:#f0c05a; --warn-soft:#3a2f14; --bad:#ff8a80; --bad-soft:#3d1f1d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px;display:grid;gap:20px}
+header.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.tile{width:84px;height:84px;border:2px solid var(--ink);border-radius:6px;display:grid;grid-template-rows:auto 1fr auto;padding:6px 8px;background:var(--paper);flex:none}
+.tile .n{font-family:var(--f-mono);font-size:12px;text-align:right;color:var(--muted)}
+.tile .s{font-family:var(--f-display);font-weight:700;font-size:28px;line-height:1;color:var(--accent)}
+.tile .l{font-family:var(--f-mono);font-size:10px;color:var(--muted)}
+.ttl{min-width:0;flex:1}
+h1{font-family:var(--f-display);font-size:clamp(20px,4.6vw,28px);line-height:1.2;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:14px}
+.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;gap:6px;overflow-x:auto;align-items:center}
+.rail a{flex:none;text-decoration:none;color:var(--muted);font-size:13px;padding:6px 10px;border-radius:6px;font-family:var(--f-mono);white-space:nowrap}
+.rail a.done{color:var(--ok)}
+.rail a:hover,.rail a:focus-visible{background:var(--accent-soft);color:var(--ink)}
+.timer{margin-left:auto;flex:none;display:flex;gap:6px;align-items:center;font-family:var(--f-mono);font-size:13px}
+section.stage{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:16px;scroll-margin-top:72px}
+.stage-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.stage-h .min{font-family:var(--f-mono);font-size:12px;color:var(--copper);letter-spacing:.04em;text-transform:uppercase}
+h2{font-family:var(--f-display);font-size:19px;margin:0;font-weight:500}
+h3{font-size:16px;margin:0}
+p{margin:0}
+.say{border-left:3px solid var(--accent);padding:2px 0 2px 14px;display:grid;gap:8px}
+.def{background:var(--accent-soft);border-radius:8px;padding:12px 14px}
+.def b{color:var(--accent)}
+.note{font-size:13px;color:var(--muted)}
+.q{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:14px}
+.q .qt{font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer}
+.opt,.btn{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 14px;font-size:15px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:focus-visible,.btn:focus-visible,.chip:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600}
+.fb{border-radius:8px;padding:10px 12px;font-size:15px}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.hint{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.fb.explain{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.tag{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:2px;color:var(--muted)}
+.mood{display:flex;gap:8px;flex-wrap:wrap}
+.mood .opt{min-width:48px;text-align:center}
+.mood .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+figure{margin:0;display:grid;gap:8px}
+figure svg{width:100%;height:auto;max-width:100%;display:block}
+figcaption{font-size:14px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{perspective:600px;height:110px;border:none;background:none;padding:0}
+.card .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;padding:8px;text-align:center;font-size:14px;color:var(--ink)}
+.card .f{background:var(--paper);font-weight:700}
+.card .b{background:var(--accent-soft);transform:rotateY(180deg);font-size:13px}
+.sorter{display:grid;gap:12px}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:15px;display:inline-flex;gap:6px;align-items:center}
+.chip .lab{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.chip.t{border-color:var(--copper)}
+.chip.v{border-color:var(--accent)}
+.chip.right{background:var(--ok-soft);border-color:var(--ok)}
+.chip.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.lab-bench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sample{border:1.5px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;min-width:0}
+.sample h3{font-family:var(--f-mono);font-size:14px}
+.obs{font-size:14px;min-height:3em;color:var(--ink)}
+.obs.empty{color:var(--muted)}
+.tests{display:flex;flex-wrap:wrap;gap:8px}
+textarea{width:100%;min-height:80px;font:inherit;padding:10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.safety{border:1.5px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:12px 14px;display:grid;gap:6px}
+.safety ol{margin:0;padding-left:20px}
+.lights{display:grid;gap:10px}
+.light-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px}
+.light-row span{min-width:0;flex:1 1 220px}
+.light-row .opts .opt{padding:6px 10px;font-size:13px}
+.light-row .opt.sel-g{background:var(--ok-soft);border-color:var(--ok)}
+.light-row .opt.sel-y{background:var(--warn-soft);border-color:var(--warn)}
+.light-row .opt.sel-r{background:var(--bad-soft);border-color:var(--bad)}
+.progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pbox{border-radius:8px;padding:10px;text-align:center}
+.pbox b{display:block;font-family:var(--f-display);font-size:24px;font-variant-numeric:tabular-nums}
+.pbox.g{background:var(--ok-soft)}.pbox.y{background:var(--warn-soft)}.pbox.r{background:var(--bad-soft)}
+.pbox span{font-size:12px;color:var(--muted)}
+ul.hw{margin:0;padding-left:20px;display:grid;gap:6px}
+pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--f-mono);font-size:13px;margin:0;overflow-x:auto}
+@media (max-width:520px){.lab-bench{grid-template-columns:minmax(0,1fr)}.progress{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.card .in{transition:none}html{scroll-behavior:auto}}
+</style>
+</head><body>
+<style>
+.atom-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;align-items:center}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-3px;margin-right:4px}
+.dot.H{background:#f4f4f4}.dot.O{background:#e0483e}.dot.C{background:#3a3a3a}.dot.N{background:#3d6fe0}
+.builder{display:grid;gap:12px;border:1.5px solid var(--line);border-radius:10px;padding:14px}
+.targets{display:flex;flex-wrap:wrap;gap:8px}
+.targets .opt.cur{border-color:var(--accent);background:var(--accent-soft)}
+.targets .opt.built{border-color:var(--ok)}
+.counters{display:flex;flex-wrap:wrap;gap:12px}
+.counter{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.counter button{width:32px;height:32px;border-radius:6px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:18px;line-height:1}
+.counter b{min-width:1.4em;text-align:center;font-variant-numeric:tabular-nums}
+.stage-box{background:var(--bg);border-radius:8px;min-height:120px;display:grid;place-items:center;overflow-x:auto}
+.stage-box svg{max-width:100%;height:auto}
+.formula{font-family:var(--f-mono)}
+.rule-list{margin:0;padding-left:20px;display:grid;gap:6px}
+.chip small{font-size:11px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="tile" aria-hidden="true"><span class="n">§5</span><span class="s">Ат</span><span class="l">с. 30–34</span></div>
+    <div class="ttl">
+      <h1>Атомно-молекулярное учение. Химические элементы</h1>
+      <p class="sub">Занятие 1 · учебник Габриеляна, Остроумова, Сладкова, 8 класс, §5, с. 30–34</p>
+    </div>
+  </header>
+
+  <nav class="rail" aria-label="Этапы занятия">
+    <a href="#s1" data-st="s1">1 · Привет</a>
+    <a href="#s2" data-st="s2">2 · Разминка</a>
+    <a href="#s3" data-st="s3">3 · Новое</a>
+    <a href="#s4" data-st="s4">4 · Вместе</a>
+    <a href="#s5" data-st="s5">5 · Модели</a>
+    <a href="#s6" data-st="s6">6 · Итог</a>
+    <div class="timer"><span id="clock">35:00</span><button class="btn" id="timerBtn" type="button">Старт</button></div>
+  </nav>
+
+  <section class="stage" id="s1">
+    <div class="stage-h"><span class="min">3 минуты</span><h2>Привет! Как настрой?</h2></div>
+    <div class="say"><p>Привет! Это наше первое занятие. Не бойся ошибаться: ошибка просто показывает, что потренировать.</p><p>Как ты себя чувствуешь сегодня, от 1 до 5?</p></div>
+    <div class="mood" id="mood" role="group" aria-label="Настрой от 1 до 5"></div>
+    <p id="moodFb" class="note" hidden></p>
+    <div id="q-riddle"></div>
+  </section>
+
+  <section class="stage" id="s2">
+    <div class="stage-h"><span class="min">5 минут</span><h2>Разминка: §3 и §4</h2></div>
+    <div class="say"><p>Вспомним, что вы уже прошли в школе: агрегатные состояния (§3) и разделение смесей (§4). Три вопроса по одному.</p></div>
+    <div id="q-r1"></div><div id="q-r2" hidden></div><div id="q-r3" hidden></div>
+  </section>
+
+  <section class="stage" id="s3">
+    <div class="stage-h"><span class="min">10 минут</span><h2>Новое: атомы, молекулы, элементы</h2></div>
+
+    <div class="say"><h3>Шаг 1. Из чего состоят вещества</h3>
+      <p>Ты уже знаешь, что вещества состоят из частиц. Учёные (в том числе М. В. Ломоносов и Дж. Дальтон) собрали это в <b>атомно-молекулярное учение</b>. Его главные идеи:</p>
+      <ol class="rule-list">
+        <li>Вещества состоят из молекул или атомов.</li>
+        <li>Частицы находятся в непрерывном движении.</li>
+        <li>При физических явлениях молекулы сохраняются. При химических — разрушаются, а атомы перегруппировываются в новые молекулы.</li>
+      </ol>
+      <div class="def"><b>Молекула</b> — наименьшая частица вещества, которая сохраняет его химические свойства.<br><b>Атом</b> — наименьшая химически неделимая частица.</div>
+      <p class="note">Формулировки сверим слово в слово с §5 на с. 30–34, когда пришлёте фото этих страниц.</p>
+    </div>
+    <div id="q-n1"></div>
+
+    <div id="step2" hidden class="say"><h3>Шаг 2. Химический элемент</h3>
+      <p>Атомы бывают разных видов. Каждый вид атомов называют <b>химическим элементом</b>. Сейчас известно 118 элементов, и из них состоят все вещества во Вселенной, как все слова — из букв алфавита.</p>
+      <div class="def"><b>Химический элемент</b> — определённый вид атомов.</div>
+      <figure>
+        <svg viewBox="0 0 600 190" role="img" aria-label="Молекула воды: один атом кислорода и два атома водорода. Молекула кислорода: два атома кислорода">
+          <g font-family="Manrope, sans-serif" font-size="14" fill="currentColor">
+            <rect x="10" y="10" width="280" height="170" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+            <text x="150" y="34" text-anchor="middle" font-weight="700" fill="var(--accent)">молекула воды</text>
+            <circle cx="150" cy="95" r="30" fill="#e0483e" stroke="var(--ink)" stroke-width="1.5"/>
+            <circle cx="108" cy="122" r="19" fill="#f4f4f4" stroke="var(--ink)" stroke-width="1.5"/>
+            <circle cx="192" cy="122" r="19" fill="#f4f4f4" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="150" y="168" text-anchor="middle" fill="var(--muted)">3 атома, 2 вида: водород и кислород</text>
+            <rect x="310" y="10" width="280" height="170" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+            <text x="450" y="34" text-anchor="middle" font-weight="700" fill="var(--copper)">молекула кислорода</text>
+            <circle cx="425" cy="100" r="30" fill="#e0483e" stroke="var(--ink)" stroke-width="1.5"/>
+            <circle cx="477" cy="100" r="30" fill="#e0483e" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="450" y="168" text-anchor="middle" fill="var(--muted)">2 атома, 1 вид: кислород</text>
+          </g>
+        </svg>
+        <figcaption>Красные шарики — атомы кислорода, белые — водорода. Считай не только атомы, но и их виды: в воде три атома, но элементов два.</figcaption>
+      </figure>
+    </div>
+    <div id="q-n2" hidden></div>
+
+    <div id="step3" hidden class="say"><h3>Шаг 3. Простые и сложные вещества</h3>
+      <p>Посмотри ещё раз на картинку. Кислород состоит из атомов одного элемента — это <b>простое вещество</b>. Вода состоит из атомов разных элементов — это <b>сложное вещество</b>.</p>
+      <div class="def"><b>Простые вещества</b> образованы атомами одного химического элемента: кислород, водород, железо, медь.<br><b>Сложные вещества</b> образованы атомами разных элементов: вода, углекислый газ, сахар.</div>
+      <p>Важная ловушка: слово «кислород» может значить и <b>элемент</b> (вид атомов), и <b>простое вещество</b> (газ, которым мы дышим). Определяем по смыслу фразы.</p>
+    </div>
+    <div id="q-n3" hidden></div>
+  </section>
+
+  <section class="stage" id="s4">
+    <div class="stage-h"><span class="min">8 минут</span><h2>Решаем вместе</h2></div>
+    <div class="sorter">
+      <h3>Задание 1. Простое или сложное вещество?</h3>
+      <p class="note">Под названием указан состав. Нажимай на вещество: один раз — «простое», второй — «сложное», третий — сбросить. Потом «Проверить».</p>
+      <div class="legend"><span>П — простое</span><span>С — сложное</span></div>
+      <div class="pool" id="pool"></div>
+      <div class="opts"><button class="btn primary" type="button" id="sortCheck">Проверить</button></div>
+      <div id="sortFb"></div>
+    </div>
+    <div id="q-p1"></div><div id="q-p2" hidden></div><div id="q-p3" hidden></div>
+    <div class="q" id="open1" hidden>
+      <span class="qt">Задание 3. Объясни своими словами, чем атом отличается от молекулы.</span>
+      <textarea id="open1Txt" placeholder="Атом — это…, а молекула — это…"></textarea>
+      <div class="opts"><button class="btn" type="button" id="open1Btn">Сравнить с образцом</button></div>
+      <div id="open1Fb"></div>
+    </div>
+  </section>
+
+  <section class="stage" id="s5">
+    <div class="stage-h"><span class="min">6 минут</span><h2>Конструктор молекул</h2></div>
+    <div class="say">
+      <p><b>Цель.</b> Собрать модели пяти молекул и понять, какие вещества простые, а какие сложные. Моделирование — один из методов химии из §2.</p>
+      <p><b>Что делать.</b> Выбери молекулу, добавь нужное число атомов каждого вида и нажми «Проверить».</p>
+    </div>
+    <div class="builder">
+      <div class="atom-legend"><span><span class="dot H"></span>водород</span><span><span class="dot O"></span>кислород</span><span><span class="dot C"></span>углерод</span><span><span class="dot N"></span>азот</span></div>
+      <div class="targets" id="targets"></div>
+      <p id="targetTxt"></p>
+      <div class="counters" id="counters"></div>
+      <div class="stage-box" id="preview"></div>
+      <div class="opts"><button class="btn primary" type="button" id="buildCheck">Проверить</button></div>
+      <div id="buildFb"></div>
+    </div>
+    <div id="q-exp" hidden></div>
+    <div class="safety">
+      <b>Дома: модели из пластилина</b>
+      <ol>
+        <li>Возьми пластилин четырёх цветов и зубочистки. Шарики — атомы, зубочистки — связи между ними.</li>
+        <li>Слепи молекулы воды и кислорода. Атом кислорода делай крупнее атома водорода.</li>
+        <li>Сфотографируй модели и пришли в чат.</li>
+        <li>Зубочистки острые: работай аккуратно, младшим братьям и сёстрам не давай.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="stage" id="s6">
+    <div class="stage-h"><span class="min">3 минуты</span><h2>Итог и самостоятельная работа</h2></div>
+    <div class="say"><p>Объясни своими словами: чем простое вещество отличается от сложного? Одно-два предложения.</p></div>
+    <textarea id="ownWords" placeholder="Простое вещество — это…, а сложное — это…"></textarea>
+    <h3>Как получается? Светофор</h3>
+    <div class="lights" id="lights"></div>
+    <h3>Твой прогресс на этом занятии</h3>
+    <div class="progress">
+      <div class="pbox g"><b id="pG">0</b><span>сама, с первого раза</span></div>
+      <div class="pbox y"><b id="pY">0</b><span>с подсказкой</span></div>
+      <div class="pbox r"><b id="pR">0</b><span>разобрали вместе</span></div>
+    </div>
+    <p id="pNext" class="note"></p>
+
+    <h3>Самостоятельная работа (10–15 минут)</h3>
+    <ul class="hw">
+      <li><b>Учебник:</b> прочитай §5 (с. 30–34) и выпиши в тетрадь определения: атом, молекула, химический элемент, простое и сложное вещество.</li>
+      <li><b>Карточки:</b> повтори эти пять понятий завтра и через 3 дня.</li>
+      <li><b>Тест ниже:</b> 4 вопроса с проверкой.</li>
+      <li><b>Модели:</b> слепи из пластилина молекулы воды и кислорода и пришли фото.</li>
+      <li><b>Звёздочка (по желанию):</b> молекула кислорода состоит из 2 атомов кислорода, а молекула озона — из 3. Это одно вещество или разные? Почему?</li>
+    </ul>
+    <div id="q-h1"></div><div id="q-h2"></div><div id="q-h3"></div><div id="q-h4"></div>
+
+    <h3>Отчёт для репетитора</h3>
+    <p class="note">Скопируй и пришли в чат вместе с фото моделей и ответом на звёздочку.</p>
+    <pre class="summary" id="summary"></pre>
+    <div class="opts"><button class="btn primary" type="button" id="copyBtn">Скопировать отчёт</button><span id="copyFb" class="note"></span></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var stats = {}, errs = [], mood = null;
+  function $(id){return document.getElementById(id)}
+  function el(tag, cls, html){var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e}
+  function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t} return a}
+  function reveal(id){var e=$(id); if(e) e.hidden=false}
+
+  function mcq(mount, q, onDone){
+    var box=el('div','q'); box.appendChild(el('span','qt',q.text));
+    var opts=el('div','opts'); box.appendChild(opts);
+    var fb=el('div'); box.appendChild(fb);
+    var tries=0, done=false;
+    shuffle(q.options).forEach(function(o){
+      var b=el('button','opt',o.t); b.type='button'; if(o.ok) b.dataset.ok='1';
+      b.addEventListener('click',function(){
+        if(done) return;
+        if(o.ok){
+          done=true; b.classList.add('right'); stats[q.id]=tries===0?'g':'y';
+          fb.className='fb ok'; fb.innerHTML='<span class="tag">'+(tries===0?'Верно':'Верно, с подсказкой')+'</span>'+q.why;
+          lock(); update(); if(onDone) onDone();
+        } else {
+          tries++; b.classList.add('wrong'); b.disabled=true;
+          if(tries===1){ fb.className='fb hint'; fb.innerHTML='<span class="tag">Подсказка</span>'+(o.hint||q.hint); }
+          else {
+            done=true; stats[q.id]='r'; if(q.err) errs.push(q.err);
+            fb.className='fb explain'; fb.innerHTML='<span class="tag">Разберём · '+(q.errType||'понятие')+'</span>'+q.explain;
+            var r=opts.querySelector('[data-ok="1"]'); if(r) r.classList.add('right');
+            lock(); update(); if(onDone) onDone();
+          }
+        }
+      });
+      opts.appendChild(b);
+    });
+    function lock(){opts.querySelectorAll('button').forEach(function(x){x.disabled=true})}
+    var m=$(mount); m.innerHTML=''; m.appendChild(box);
+  }
+
+  // 1. Привет
+  var moodBox=$('mood');
+  [1,2,3,4,5].forEach(function(n){
+    var b=el('button','opt',String(n)); b.type='button'; b.setAttribute('aria-label','Настрой '+n);
+    b.addEventListener('click',function(){
+      mood=n; moodBox.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel')}); b.classList.add('sel');
+      var f=$('moodFb'); f.hidden=false;
+      f.textContent = n<=2 ? 'Спасибо, что сказала. Пойдём спокойно и небольшими шагами.' : n===3 ? 'Хорошо, начнём с загадки.' : 'Отлично, тогда сразу загадка!';
+      update();
+    });
+    moodBox.appendChild(b);
+  });
+  mcq('q-riddle',{id:'riddle',text:'Загадка: каплю воды делим пополам, потом ещё пополам, и так много раз. До какого момента у нас всё ещё будет вода?',
+    options:[{t:'Пока не останется одна молекула воды',ok:true},{t:'Делить можно бесконечно, вода останется водой',hint:'Вспомни: вещества состоят из частиц. Можно ли разделить частицу так, чтобы обе половинки остались водой?'},{t:'Пока не останется один атом водорода',hint:'Атом водорода — это уже не вода. У него другие свойства.'}],
+    why:'Да! Самая маленькая порция воды — одна молекула. Если разделить и её, получатся атомы водорода и кислорода, а это уже не вода. Как раз об этом §5.',
+    explain:'Самая маленькая частица воды — молекула. Разделим её — получим атомы водорода и кислорода, а у них другие свойства.'});
+
+  // 2. Разминка по §3–§4
+  mcq('q-r1',{id:'r1',text:'1. В каком агрегатном состоянии частицы находятся дальше всего друг от друга и движутся свободно?',
+    options:[{t:'В газообразном',ok:true},{t:'В жидком'},{t:'В твёрдом'}],
+    hint:'Почему газ можно сжать в баллоне, а воду почти нельзя?',
+    why:'Верно. В газах между частицами большие расстояния, поэтому газ легко сжимается и заполняет весь сосуд.',
+    explain:'В газе частицы далеко друг от друга и движутся свободно. Поэтому газ занимает весь объём сосуда. Это из §3.', errType:'понятие', err:'§3 агрегатные состояния'},
+    function(){reveal('q-r2')});
+  mcq('q-r2',{id:'r2',text:'2. Как отделить речной песок от поваренной соли?',
+    options:[{t:'Растворить в воде и отфильтровать',ok:true},{t:'Подержать магнит над смесью'},{t:'Просто подождать, пока песок осядет'}],
+    hint:'Одно из веществ растворяется в воде, другое нет. Как это использовать?',
+    why:'Да. Соль уходит в раствор, песок остаётся на фильтре. А если выпарить раствор, вернём и соль. Это из §4.',
+    explain:'Соль растворяется в воде, песок — нет. Растворяем, фильтруем: песок остаётся на фильтре. Магнит притягивает железо, а не песок.', errType:'способ разделения', err:'§4 разделение смесей'},
+    function(){reveal('q-r3')});
+  mcq('q-r3',{id:'r3',text:'3. Что из этого — чистое вещество, а не смесь?',
+    options:[{t:'Дистиллированная вода',ok:true},{t:'Воздух'},{t:'Морская вода'}],
+    hint:'В воздухе есть азот, кислород и другие газы. А в морской воде растворены соли. Что остаётся?',
+    why:'Верно. Дистиллированную воду очищают перегонкой, в ней только вода.',
+    explain:'Воздух — смесь газов, морская вода — вода с солями. Чистое вещество здесь — дистиллированная вода.', errType:'понятие', err:'§4 чистые вещества и смеси'});
+
+  // 3. Новое
+  mcq('q-n1',{id:'n1',text:'Проверим: что происходит с молекулами воды, когда вода кипит и превращается в пар?',
+    options:[{t:'Они сохраняются, просто удаляются друг от друга',ok:true},{t:'Они разрушаются на атомы'},{t:'Из них получаются молекулы кислорода'}],
+    hint:'Кипение — физическое или химическое явление? Что при этом происходит с молекулами, по третьей идее учения?',
+    why:'Верно. Кипение — физическое явление, молекулы воды остаются такими же. Если пар охладить, снова будет вода.',
+    explain:'Кипение — физическое явление. Молекулы сохраняются, меняется только расстояние между ними. Разрушаются молекулы только при химических явлениях.', errType:'перепутаны физические и химические явления', err:'молекулы при физических явлениях'},
+    function(){reveal('step2'); reveal('q-n2')});
+  mcq('q-n2',{id:'n2',text:'Посмотри на модель молекулы воды. Сколько химических элементов в её составе?',
+    options:[{t:'2',ok:true},{t:'3',hint:'Атомов три, это правда. А сколько разных видов атомов?'},{t:'1'}],
+    hint:'Элемент — это вид атомов. Сколько разных цветов шариков на картинке?',
+    why:'Да: атомов три, а элементов два, водород и кислород. Это частая путаница, ты её избежала.',
+    explain:'Атомов в молекуле воды три, но видов только два: водород и кислород. Элемент — это вид атомов, а не каждый атом.', errType:'перепутаны атом и элемент', err:'атом и химический элемент'},
+    function(){reveal('step3'); reveal('q-n3')});
+  mcq('q-n3',{id:'n3',text:'Молекула углекислого газа состоит из 1 атома углерода и 2 атомов кислорода. Это вещество…',
+    options:[{t:'сложное',ok:true},{t:'простое'},{t:'смесь двух газов'}],
+    hint:'Сколько разных элементов в составе молекулы?',
+    why:'Верно, сложное: в составе два элемента, углерод и кислород. И это не смесь: все атомы связаны в одну молекулу.',
+    explain:'Два разных элемента — значит, вещество сложное. Смесь — это когда разные вещества просто перемешаны, а здесь атомы соединены в одну молекулу.', errType:'понятие', err:'простые и сложные вещества'});
+
+  // 4. Сортировка
+  var items=[['кислород','атомы кислорода','p'],['вода','водород + кислород','s'],['железо','атомы железа','p'],['углекислый газ','углерод + кислород','s'],['водород','атомы водорода','p'],['поваренная соль','натрий + хлор','s'],['медь','атомы меди','p'],['сахар','углерод + водород + кислород','s'],['озон','атомы кислорода','p'],['аммиак','азот + водород','s']];
+  var pool=$('pool'), sel={};
+  shuffle(items).forEach(function(it){
+    var c=el('button','chip'); c.type='button'; c.dataset.k=it[0];
+    c.innerHTML='<span>'+it[0]+' <small>('+it[1]+')</small></span>'; var lab=el('span','lab','?'); c.appendChild(lab);
+    c.addEventListener('click',function(){
+      var cur=sel[it[0]], nx=!cur?'p':cur==='p'?'s':null; sel[it[0]]=nx;
+      c.classList.remove('t','v','right','wrong'); if(nx) c.classList.add(nx==='p'?'t':'v'); lab.textContent=nx==='p'?'П':nx==='s'?'С':'?';
+    });
+    pool.appendChild(c);
+  });
+  var sortTries=0;
+  $('sortCheck').addEventListener('click',function(){
+    var wrong=[], empty=0;
+    items.forEach(function(it){
+      var c=pool.querySelector('[data-k="'+it[0]+'"]'); c.classList.remove('right','wrong');
+      if(!sel[it[0]]){empty++; return}
+      if(sel[it[0]]===it[2]) c.classList.add('right'); else {c.classList.add('wrong'); wrong.push(it[0])}
+    });
+    var fb=$('sortFb');
+    if(empty){fb.className='fb hint'; fb.innerHTML='<span class="tag">Не всё</span>Осталось без ответа: '+empty+'. Отметь все вещества.'; return}
+    sortTries++;
+    if(!wrong.length){
+      stats.sort=sortTries===1?'g':'y';
+      fb.className='fb ok'; fb.innerHTML='<span class="tag">Всё верно</span>Заметь: кислород и озон — оба простые и оба из атомов кислорода, но это разные вещества. Подумай об этом в задании со звёздочкой.';
+      update(); reveal('q-p1');
+    } else if(sortTries===1){
+      fb.className='fb hint'; fb.innerHTML='<span class="tag">Подсказка</span>Ошибки: '+wrong.join(', ')+'. Посмотри на состав в скобках: один элемент или несколько? Исправь и проверь ещё раз.';
+    } else {
+      stats.sort='r'; errs.push('простые/сложные: '+wrong.join(', '));
+      fb.className='fb explain'; fb.innerHTML='<span class="tag">Разберём · простые и сложные вещества</span>Простые (один элемент): кислород, железо, водород, медь, озон. Сложные (несколько элементов): вода, углекислый газ, поваренная соль, сахар, аммиак. Правило: считаем виды атомов в составе.';
+      update(); reveal('q-p1');
+    }
+  });
+  mcq('q-p1',{id:'p1',text:'Задание 2. В какой фразе «кислород» — это химический элемент, а не простое вещество?',
+    options:[{t:'«Кислород входит в состав воды»',ok:true},{t:'«Рыбы дышат кислородом, растворённым в воде»',hint:'Рыбы дышат газом — это вещество. Ищи фразу, где говорится о составе.'},{t:'«Кислород — газ без цвета и запаха»',hint:'Цвет и запах — свойства вещества. У отдельного вида атомов нет запаха.'}],
+    why:'Верно. В воде нет газа кислорода, там есть атомы элемента кислорода. Когда говорят о составе — это элемент.',
+    explain:'«Входит в состав» — значит, речь об атомах, то есть об элементе. А дышат рыбы простым веществом, газом кислородом.', errType:'перепутаны элемент и простое вещество', err:'элемент и простое вещество'},
+    function(){reveal('q-p2')});
+  mcq('q-p2',{id:'p2',text:'А в какой фразе «железо» — простое вещество?',
+    options:[{t:'«Гвоздь сделан из железа»',ok:true},{t:'«Железо входит в состав гемоглобина крови»'},{t:'«В ржавчине есть атомы железа»'}],
+    hint:'Простое вещество — это материал, из которого можно что-то сделать. Где железо — материал?',
+    why:'Да. Гвоздь — тело, железо — вещество, из которого он сделан. В остальных фразах говорится о составе, значит, об элементе.',
+    explain:'Простое вещество железо — металл, из которого делают гвозди. «Входит в состав» и «атомы железа» — это про элемент.', errType:'перепутаны элемент и простое вещество', err:'элемент и простое вещество'},
+    function(){reveal('q-p3')});
+  mcq('q-p3',{id:'p3',text:'Молекула аммиака состоит из 1 атома азота и 3 атомов водорода. Сколько всего атомов в молекуле?',
+    options:[{t:'4',ok:true},{t:'2',hint:'Два — это число элементов. А вопрос про все атомы.'},{t:'3'}],
+    hint:'Сложи все атомы: и азот, и водород.',
+    why:'Верно: 1 + 3 = 4 атома, а элементов два.',
+    explain:'Атомов 1 + 3 = 4. Элементов при этом два: азот и водород. Важно не путать эти два числа.', errType:'пропущен шаг', err:'подсчёт атомов'},
+    function(){reveal('open1')});
+  $('open1Btn').addEventListener('click',function(){
+    var v=$('open1Txt').value.trim(), fb=$('open1Fb');
+    if(!v){fb.className='fb hint'; fb.innerHTML='<span class="tag">Попробуй сама</span>Сначала напиши свой ответ, потом сравним.'; return}
+    fb.className='fb ok'; fb.innerHTML='<span class="tag">Образец</span>Атом — наименьшая химически неделимая частица. Молекула — наименьшая частица вещества, которая сохраняет его свойства; она состоит из атомов. Например, молекула воды — из двух атомов водорода и одного атома кислорода. Проверь, есть ли это в твоём ответе. Репетитор посмотрит его в отчёте.';
+    update();
+  });
+
+  // 5. Конструктор молекул
+  var EL={H:{name:'водород',r:16,fill:'#f4f4f4'},O:{name:'кислород',r:24,fill:'#e0483e'},C:{name:'углерод',r:22,fill:'#3a3a3a'},N:{name:'азот',r:23,fill:'#3d6fe0'}};
+  var TG=[
+    {k:'h2',n:'Водород',f:'H<sub>2</sub>',c:{H:2},d:'2 атома водорода',simple:true},
+    {k:'o2',n:'Кислород',f:'O<sub>2</sub>',c:{O:2},d:'2 атома кислорода',simple:true},
+    {k:'h2o',n:'Вода',f:'H<sub>2</sub>O',c:{H:2,O:1},d:'2 атома водорода и 1 атом кислорода',simple:false},
+    {k:'co2',n:'Углекислый газ',f:'CO<sub>2</sub>',c:{C:1,O:2},d:'1 атом углерода и 2 атома кислорода',simple:false},
+    {k:'nh3',n:'Аммиак',f:'NH<sub>3</sub>',c:{N:1,H:3},d:'1 атом азота и 3 атома водорода',simple:false}
+  ];
+  var cur=TG[0], cnt={H:0,O:0,C:0,N:0}, built={};
+  var tWrap=$('targets');
+  TG.forEach(function(t){
+    var b=el('button','opt',t.n); b.type='button'; b.dataset.k=t.k;
+    b.addEventListener('click',function(){cur=t; cnt={H:0,O:0,C:0,N:0}; $('buildFb').innerHTML=''; $('buildFb').className=''; drawB()});
+    tWrap.appendChild(b);
+  });
+  var cWrap=$('counters');
+  Object.keys(EL).forEach(function(s){
+    var box=el('div','counter');
+    box.innerHTML='<span class="dot '+s+'"></span><span>'+EL[s].name+'</span>';
+    var minus=el('button',null,'−'), val=el('b',null,'0'), plus=el('button',null,'+');
+    minus.type=plus.type='button'; minus.setAttribute('aria-label','Убрать атом: '+EL[s].name); plus.setAttribute('aria-label','Добавить атом: '+EL[s].name);
+    val.id='cnt-'+s;
+    minus.addEventListener('click',function(){if(cnt[s]>0){cnt[s]--; drawB()}});
+    plus.addEventListener('click',function(){if(cnt[s]<4){cnt[s]++; drawB()}});
+    box.appendChild(minus); box.appendChild(val); box.appendChild(plus); cWrap.appendChild(box);
+  });
+  function drawB(){
+    tWrap.querySelectorAll('.opt').forEach(function(b){b.classList.toggle('cur',b.dataset.k===cur.k); b.classList.toggle('built',!!built[b.dataset.k])});
+    $('targetTxt').innerHTML='Собери молекулу: <b>'+cur.n+'</b>. Сколько и каких атомов в ней — подумай сама. '+(built[cur.k]?'<span class="note">Уже собрана.</span>':'');
+    Object.keys(EL).forEach(function(s){$('cnt-'+s).textContent=cnt[s]});
+    var atoms=[]; ['C','N','O','H'].forEach(function(s){for(var i=0;i<cnt[s];i++) atoms.push(s)});
+    var svg='';
+    if(!atoms.length){ $('preview').innerHTML='<p class="note">Добавь атомы кнопками «+»</p>'; return }
+    var x=30, parts=[];
+    atoms.forEach(function(s){var r=EL[s].r; parts.push({s:s,x:x+r,r:r}); x+=r*2-6});
+    var w=x+30;
+    parts.forEach(function(p){svg+='<circle cx="'+p.x+'" cy="60" r="'+p.r+'" fill="'+EL[p.s].fill+'" stroke="var(--ink)" stroke-width="1.5"/>'});
+    $('preview').innerHTML='<svg viewBox="0 0 '+w+' 120" width="'+w+'" role="img" aria-label="Модель из '+atoms.length+' атомов">'+svg+'</svg>';
+  }
+  $('buildCheck').addEventListener('click',function(){
+    var fb=$('buildFb'), ok=true, need=cur.c, diff=[];
+    Object.keys(EL).forEach(function(s){var n=need[s]||0; if(cnt[s]!==n){ok=false; if(cnt[s]>n) diff.push('лишние атомы: '+EL[s].name); else diff.push('не хватает атомов: '+EL[s].name)}});
+    if(ok){
+      built[cur.k]=1; if(!stats['b_'+cur.k]) stats['b_'+cur.k]=cur.tries?'y':'g';
+      fb.className='fb ok'; fb.innerHTML='<span class="tag">Собрано</span>'+cur.n+': '+cur.d+'. Вещество '+(cur.simple?'<b>простое</b> — один элемент.':'<b>сложное</b> — элементов несколько.')+' В §7 научимся записывать это формулой: <span class="formula">'+cur.f+'</span>.';
+      update(); drawB();
+      if(Object.keys(built).length>=3) reveal('q-exp');
+    } else {
+      cur.tries=(cur.tries||0)+1;
+      if(cur.tries>=2){ fb.className='fb explain'; fb.innerHTML='<span class="tag">Подсказка-разбор</span>'+cur.n+' — это '+cur.d+'. Поправь счётчики и проверь ещё раз.'; }
+      else { fb.className='fb hint'; fb.innerHTML='<span class="tag">Пока не так</span>'+diff.join('; ')+'.'; }
+    }
+  });
+  drawB();
+  mcq('q-exp',{id:'exp',text:'Посмотри на собранные модели. Что общего у молекул простых веществ?',
+    options:[{t:'Все атомы в них одного цвета, то есть одного элемента',ok:true},{t:'В них всегда ровно 2 атома',hint:'Вспомни озон: в его молекуле 3 атома кислорода, а вещество простое.'},{t:'Они самые маленькие'}],
+    hint:'Сравни цвета шариков в водороде и кислороде с цветами в воде.',
+    why:'Верно. Простое вещество — атомы одного элемента. Число атомов может быть любым: у озона их три.',
+    explain:'Главное — вид атомов, а не их число: в простых веществах все атомы одного элемента. Озон состоит из трёх атомов кислорода и тоже простой.', errType:'вывод из наблюдений', err:'признак простого вещества'});
+
+  // 6. Итог
+  var lightsList=['Я могу объяснить, что такое атом и молекула','Я отличаю простое вещество от сложного','Я отличаю элемент от простого вещества'];
+  var lights={}, lbox=$('lights');
+  lightsList.forEach(function(s,i){
+    var r=el('div','light-row'); r.appendChild(el('span',null,s));
+    var o=el('div','opts');
+    [['g','получается'],['y','почти'],['r','пока трудно']].forEach(function(c){
+      var b=el('button','opt',c[1]); b.type='button';
+      b.addEventListener('click',function(){lights[i]=c[1]; o.querySelectorAll('.opt').forEach(function(x){x.className='opt'}); b.classList.add('sel-'+c[0]); update()});
+      o.appendChild(b);
+    });
+    r.appendChild(o); lbox.appendChild(r);
+  });
+  mcq('q-h1',{id:'h1',text:'Тест 1. Какое вещество простое?',options:[{t:'Водород',ok:true},{t:'Вода'},{t:'Углекислый газ'}],hint:'Ищи вещество из атомов одного элемента.',why:'Верно: водород состоит только из атомов водорода.',explain:'Водород — простое вещество. Вода и углекислый газ состоят из двух элементов, они сложные.',errType:'понятие',err:'простые вещества (тест)'});
+  mcq('q-h2',{id:'h2',text:'Тест 2. Химический элемент — это…',options:[{t:'определённый вид атомов',ok:true},{t:'наименьшая частица вещества, сохраняющая его свойства'},{t:'любое простое вещество'}],hint:'Второй вариант — определение другого понятия. Какого?',why:'Да. А «наименьшая частица, сохраняющая свойства» — это молекула.',explain:'Элемент — вид атомов. Второй вариант — определение молекулы.',errType:'перепутаны определения',err:'определение элемента (тест)'});
+  mcq('q-h3',{id:'h3',text:'Тест 3. Когда лёд тает, молекулы воды…',options:[{t:'сохраняются',ok:true},{t:'разрушаются на атомы'},{t:'превращаются в молекулы водорода'}],hint:'Таяние — физическое или химическое явление?',why:'Верно: таяние — физическое явление, молекулы остаются прежними.',explain:'Таяние — физическое явление. Молекулы воды сохраняются, меняется только их расположение.',errType:'перепутаны физические и химические явления',err:'молекулы при таянии (тест)'});
+  mcq('q-h4',{id:'h4',text:'Тест 4. В молекуле углекислого газа 1 атом углерода и 2 атома кислорода. Сколько в ней элементов и сколько атомов?',options:[{t:'2 элемента, 3 атома',ok:true},{t:'3 элемента, 3 атома'},{t:'2 элемента, 2 атома'}],hint:'Элементы — это виды атомов. Атомы считаем все.',why:'Верно: два вида (углерод, кислород), три атома.',explain:'Видов атомов два — углерод и кислород. Всего атомов 1 + 2 = 3.',errType:'перепутаны атом и элемент',err:'атомы и элементы (тест)'});
+
+  function update(){
+    var g=0,y=0,r=0; Object.keys(stats).forEach(function(k){var v=stats[k]; if(v==='g')g++; else if(v==='y')y++; else r++});
+    $('pG').textContent=g; $('pY').textContent=y; $('pR').textContent=r;
+    $('pNext').textContent = errs.length ? 'Следующий шаг: в разминке следующего занятия повторим — '+errs.join('; ')+'.' : (g+y+r>0 ? 'Пока всё идёт хорошо. Следующее занятие — §6 «Знаки химических элементов. Периодическая таблица Д. И. Менделеева».' : '');
+    var stageMap={s1:['riddle'],s2:['r1','r2','r3'],s3:['n1','n2','n3'],s4:['sort','p1','p2','p3'],s5:['exp'],s6:['h1','h2','h3','h4']};
+    Object.keys(stageMap).forEach(function(s){var a=document.querySelector('.rail a[data-st="'+s+'"]'); if(stageMap[s].every(function(k){return stats[k]})) a.classList.add('done')});
+    var lines=['Занятие 1, §5 «Атомно-молекулярное учение. Химические элементы»','Настрой: '+(mood||'—')+' из 5','Сама: '+g+' · с подсказкой: '+y+' · разобрали: '+r,'Собрано молекул: '+Object.keys(built).length+' из 5'];
+    lightsList.forEach(function(s,i){lines.push('Светофор — '+s+': '+(lights[i]||'—'))});
+    if(errs.length) lines.push('Повторить: '+errs.join('; '));
+    var ow=$('ownWords').value.trim(); if(ow) lines.push('Простое и сложное своими словами: '+ow);
+    var o1=$('open1Txt').value.trim(); if(o1) lines.push('Атом и молекула своими словами: '+o1);
+    $('summary').textContent=lines.join('\n');
+  }
+  ['ownWords','open1Txt'].forEach(function(id){$(id).addEventListener('input',update)});
+  $('copyBtn').addEventListener('click',function(){
+    var t=$('summary').textContent, f=$('copyFb');
+    function selAll(){var r=document.createRange(); r.selectNodeContents($('summary')); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); f.textContent='Текст выделен — скопируй вручную'}
+    try{navigator.clipboard.writeText(t).then(function(){f.textContent='Скопировано'},selAll)}catch(e){selAll()}
+  });
+
+  var left=35*60, iv=null;
+  function draw(){var m=Math.floor(left/60), s=left%60; $('clock').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+  $('timerBtn').addEventListener('click',function(){
+    if(iv){clearInterval(iv); iv=null; this.textContent='Старт'; return}
+    this.textContent='Пауза'; iv=setInterval(function(){ if(left>0){left--; draw()} else {clearInterval(iv); iv=null} },1000);
+  });
+  draw(); update();
+})();
+</script>
+</body></html>
