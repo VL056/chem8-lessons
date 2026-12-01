@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>Химия 8: §15 Водород</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column "lab notebook" — a sticky stage rail (6 stages = 35 min), cards for each stage, element-tile motif from the periodic table */
+:root{
+  --bg:#f3f6fa; --paper:#ffffff; --ink:#18233a; --muted:#5b6780; --line:#d9e0ea;
+  --accent:#1f5fbf; --accent-soft:#e3ecfa; --copper:#b8632e;
+  --ok:#1d7a4a; --ok-soft:#e2f3ea; --warn:#a86a00; --warn-soft:#fbf0d9; --bad:#b0342c; --bad-soft:#f9e3e1;
+  --f-display:"Unbounded", "Manrope", system-ui, sans-serif;
+  --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1522; --paper:#171f30; --ink:#e6ebf4; --muted:#9aa6bd; --line:#2a3550;
+  --accent:#7fb0ff; --accent-soft:#1d2c4a; --copper:#e39a68;
+  --ok:#5fd394; --ok-soft:#163327; --warn:#f0c05a; --warn-soft:#3a2f14; --bad:#ff8a80; --bad-soft:#3d1f1d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1522; --paper:#171f30; --ink:#e6ebf4; --muted:#9aa6bd; --line:#2a3550;
+  --accent:#7fb0ff; --accent-soft:#1d2c4a; --copper:#e39a68;
+  --ok:#5fd394; --ok-soft:#163327; --warn:#f0c05a; --warn-soft:#3a2f14; --bad:#ff8a80; --bad-soft:#3d1f1d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px;display:grid;gap:20px}
+header.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.tile{width:84px;height:84px;border:2px solid var(--ink);border-radius:6px;display:grid;grid-template-rows:auto 1fr auto;padding:6px 8px;background:var(--paper);flex:none}
+.tile .n{font-family:var(--f-mono);font-size:12px;text-align:right;color:var(--muted)}
+.tile .s{font-family:var(--f-display);font-weight:700;font-size:28px;line-height:1;color:var(--accent)}
+.tile .l{font-family:var(--f-mono);font-size:10px;color:var(--muted)}
+.ttl{min-width:0;flex:1}
+h1{font-family:var(--f-display);font-size:clamp(20px,4.6vw,28px);line-height:1.2;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:14px}
+.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;gap:6px;overflow-x:auto;align-items:center}
+.rail a{flex:none;text-decoration:none;color:var(--muted);font-size:13px;padding:6px 10px;border-radius:6px;font-family:var(--f-mono);white-space:nowrap}
+.rail a.done{color:var(--ok)}
+.rail a:hover,.rail a:focus-visible{background:var(--accent-soft);color:var(--ink)}
+.timer{margin-left:auto;flex:none;display:flex;gap:6px;align-items:center;font-family:var(--f-mono);font-size:13px}
+section.stage{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:16px;scroll-margin-top:72px}
+.stage-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.stage-h .min{font-family:var(--f-mono);font-size:12px;color:var(--copper);letter-spacing:.04em;text-transform:uppercase}
+h2{font-family:var(--f-display);font-size:19px;margin:0;font-weight:500}
+h3{font-size:16px;margin:0}
+p{margin:0}
+.say{border-left:3px solid var(--accent);padding:2px 0 2px 14px;display:grid;gap:8px}
+.def{background:var(--accent-soft);border-radius:8px;padding:12px 14px}
+.def b{color:var(--accent)}
+.note{font-size:13px;color:var(--muted)}
+.q{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:14px}
+.q .qt{font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer}
+.opt,.btn{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 14px;font-size:15px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:focus-visible,.btn:focus-visible,.chip:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600}
+.fb{border-radius:8px;padding:10px 12px;font-size:15px}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.hint{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.fb.explain{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.tag{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:2px;color:var(--muted)}
+.mood{display:flex;gap:8px;flex-wrap:wrap}
+.mood .opt{min-width:48px;text-align:center}
+.mood .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+figure{margin:0;display:grid;gap:8px}
+figure svg{width:100%;height:auto;max-width:100%;display:block}
+figcaption{font-size:14px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{perspective:600px;height:110px;border:none;background:none;padding:0}
+.card .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;padding:8px;text-align:center;font-size:14px;color:var(--ink)}
+.card .f{background:var(--paper);font-weight:700}
+.card .b{background:var(--accent-soft);transform:rotateY(180deg);font-size:13px}
+.sorter{display:grid;gap:12px}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:15px;display:inline-flex;gap:6px;align-items:center}
+.chip .lab{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.chip.t{border-color:var(--copper)}
+.chip.v{border-color:var(--accent)}
+.chip.right{background:var(--ok-soft);border-color:var(--ok)}
+.chip.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.lab-bench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sample{border:1.5px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;min-width:0}
+.sample h3{font-family:var(--f-mono);font-size:14px}
+.obs{font-size:14px;min-height:3em;color:var(--ink)}
+.obs.empty{color:var(--muted)}
+.tests{display:flex;flex-wrap:wrap;gap:8px}
+textarea{width:100%;min-height:80px;font:inherit;padding:10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.safety{border:1.5px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:12px 14px;display:grid;gap:6px}
+.safety ol{margin:0;padding-left:20px}
+.lights{display:grid;gap:10px}
+.light-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px}
+.light-row span{min-width:0;flex:1 1 220px}
+.light-row .opts .opt{padding:6px 10px;font-size:13px}
+.light-row .opt.sel-g{background:var(--ok-soft);border-color:var(--ok)}
+.light-row .opt.sel-y{background:var(--warn-soft);border-color:var(--warn)}
+.light-row .opt.sel-r{background:var(--bad-soft);border-color:var(--bad)}
+.progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pbox{border-radius:8px;padding:10px;text-align:center}
+.pbox b{display:block;font-family:var(--f-display);font-size:24px;font-variant-numeric:tabular-nums}
+.pbox.g{background:var(--ok-soft)}.pbox.y{background:var(--warn-soft)}.pbox.r{background:var(--bad-soft)}
+.pbox span{font-size:12px;color:var(--muted)}
+ul.hw{margin:0;padding-left:20px;display:grid;gap:6px}
+pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--f-mono);font-size:13px;margin:0;overflow-x:auto}
+@media (max-width:520px){.lab-bench{grid-template-columns:minmax(0,1fr)}.progress{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.card .in{transition:none}html{scroll-behavior:auto}}
+</style>
+
+</head><body>
+<style>
+.rule-list{margin:0;padding-left:20px;display:grid;gap:6px}
+.formula{font-family:var(--f-mono)}
+.chip small{font-size:11px;color:var(--muted)}
+
+.eqrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:18px}
+.term{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+.term button{width:28px;height:28px;border-radius:6px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:16px;line-height:1}
+.term b{min-width:1em;text-align:center;font-family:var(--f-mono);color:var(--copper)}
+.term b.one{color:var(--muted);opacity:.5}
+.arrow,.plus{font-family:var(--f-mono);font-weight:700}
+.vt{width:100%;border-collapse:collapse;font-size:14px}
+.vt th,.vt td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.vt th{background:var(--bg);font-weight:600}
+tr.eqok td{background:var(--ok-soft)} tr.eqno td{background:var(--bad-soft)}
+
+.mrows{display:grid;gap:10px}
+.mrow{display:grid;gap:6px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.mrow .mq{font-weight:600}
+.mrow .opt{padding:6px 10px;font-size:14px}
+.mrow .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+
+.builder{display:grid;gap:12px;border:1.5px solid var(--line);border-radius:10px;padding:14px}
+.targets{display:flex;flex-wrap:wrap;gap:8px}
+.targets .opt.cur{border-color:var(--accent);background:var(--accent-soft)}
+.targets .opt.built{border-color:var(--ok)}
+.eq{font-family:var(--f-mono);font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="tile" aria-hidden="true"><span class="n">§15</span><span class="s">H</span><span class="l">см. учебник</span></div>
+    <div class="ttl">
+      <h1>Водород</h1>
+      <p class="sub">Занятие 11 · учебник Габриеляна, Остроумова, Сладкова, 8 класс, §15</p>
+    </div>
+  </header>
+
+  <nav class="rail" aria-label="Этапы занятия">
+    <a href="#s1" data-st="s1">1 · Привет</a>
+    <a href="#s2" data-st="s2">2 · Разминка</a>
+    <a href="#s3" data-st="s3">3 · Новое</a>
+    <a href="#s4" data-st="s4">4 · Вместе</a>
+    <a href="#s5" data-st="s5">5 · Сравни</a>
+    <a href="#s6" data-st="s6">6 · Итог</a>
+    <div class="timer"><span id="clock">35:00</span><button class="btn" id="timerBtn" type="button">Старт</button></div>
+  </nav>
+
+  <section class="stage" id="s1">
+    <div class="stage-h"><span class="min">3 минуты</span><h2>Привет! Как настрой?</h2></div>
+    <div class="say"><p>Привет! Сегодня — самый первый элемент таблицы Менделеева, «номер один» во Вселенной.</p><p>Как ты себя чувствуешь сегодня, от 1 до 5?</p></div>
+    <div class="mood" id="mood" role="group" aria-label="Настрой от 1 до 5"></div>
+    <p id="moodFb" class="note" hidden></p>
+    <div id="q-riddle"></div>
+  </section>
+  <section class="stage" id="s2">
+    <div class="stage-h"><span class="min">5 минут</span><h2>Разминка: §13–§14</h2></div>
+    <div class="say"><p>Вспомним кислород и оксиды. Три вопроса.</p></div>
+    <div id="q-r0"></div><div id="q-r1" hidden></div><div id="q-r2" hidden></div>
+  </section>
+  <section class="stage" id="s3">
+    <div class="stage-h"><span class="min">10 минут</span><h2>Новое: водород</h2></div>
+    <div id="step0" class="say"><h3>Шаг 1. Водород — элемент и простое вещество</h3>
+<p><b>Водород как элемент</b> (H) — порядковый номер 1, самый лёгкий атом. На Земле он входит в состав воды, нефти, природного газа, всех живых организмов.</p>
+<p><b>Водород как простое вещество</b> (H<sub>2</sub>):</p>
+<div class="def"><b>Физические свойства водорода:</b> газ без цвета, вкуса и запаха, <b>самый лёгкий из газов</b> (в 14,5 раза легче воздуха), очень мало растворим в воде.</div></div>
+    <div id="q-n0"></div>
+    <div id="step1" hidden class="say"><h3>Шаг 2. Получение и распознавание</h3>
+<p>В лаборатории водород получают реакцией <b>цинка с соляной кислотой</b> (часто в аппарате Киппа):</p>
+<p class="eq">Zn + 2HCl → ZnCl<sub>2</sub> + H<sub>2</sub>↑</p>
+<p>Водород легче воздуха — его собирают в сосуд, перевёрнутый <b>отверстием вниз</b>, или вытеснением воды.</p>
+<p><b>Распознают</b> водород так: пробирку с ним подносят к пламени. Чистый водород сгорает с <b>глухим хлопком</b>, а смесь водорода с воздухом — с <b>«лающим» хлопком</b>. Смесь водорода с кислородом называют <b>гремучим газом</b> — она взрывоопасна!</p></div>
+    <div id="q-n1" hidden></div>
+    <div id="step2" hidden class="say"><h3>Шаг 3. Химические свойства и применение</h3>
+<p>Водород <b>горит</b>, и при этом получается вода: 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O. Он реагирует с серой и хлором: H<sub>2</sub> + S → H<sub>2</sub>S, H<sub>2</sub> + Cl<sub>2</sub> → 2HCl.</p>
+<p>А ещё водород «отнимает» кислород у оксидов металлов: CuO + H<sub>2</sub> → Cu + H<sub>2</sub>O. Это реакция замещения.</p>
+<p><b>Применение:</b> экологичное топливо (при сгорании — только вода!), ракеты, получение аммиака и металлов, производство маргарина.</p></div>
+    <div id="q-n2" hidden></div>
+  </section>
+  <section class="stage" id="s4">
+    <div class="stage-h"><span class="min">8 минут</span><h2>Решаем вместе</h2></div>
+    <div id="w4"></div>
+    <div class="say"><p>Задание 1 — выше: уравняй реакции водорода. После трёх уравнений откроются вопросы.</p></div>
+    <div id="q-p0" hidden></div><div id="q-p1" hidden></div><div id="q-p2" hidden></div>
+    <div class="q" id="open1" hidden>
+      <span class="qt">Задание 5. Объясни своими словами, почему кислород собирают в сосуд отверстием вверх, а водород — отверстием вниз.</span>
+      <textarea id="open1Txt" placeholder="Кислород…, а водород…"></textarea>
+      <div class="opts"><button class="btn" type="button" id="open1Btn">Сравнить с образцом</button></div>
+      <div id="open1Fb"></div>
+    </div>
+  </section>
+  <section class="stage" id="s5">
+    <div class="stage-h"><span class="min">6 минут</span><h2>Сравни: водород и кислород</h2></div>
+    <div class="say"><p><b>Цель.</b> Не путать два важнейших газа.</p><p><b>Что делать.</b> Для каждого свойства выбери: водород, кислород или оба.</p></div>
+    <div id="w5"></div>
+    <div id="q-exp" hidden></div>
+    <div class="safety"><b>Дома: только наблюдения, без опытов с водородом!</b>
+<ol>
+<li>С водородом дома не работаем: в смеси с воздухом он взрывается.</li>
+<li>Найди дома то, что связано с водородом: вода H<sub>2</sub>O, перекись H<sub>2</sub>O<sub>2</sub>, природный газ CH<sub>4</sub> в плите, сахар. Запиши формулы.</li>
+<li>Посмотри видео или прочитай про первый в мире автобус на водороде или про дирижабль «Гинденбург» и расскажи, чем водород хорош и чем опасен.</li>
+</ol></div>
+  </section>
+  <section class="stage" id="s6">
+    <div class="stage-h"><span class="min">3 минуты</span><h2>Итог и самостоятельная работа</h2></div>
+    <div class="say"><p>Расскажи своими словами, как получают и распознают водород.</p></div>
+    <textarea id="ownWords" placeholder="Водород получают…, а распознают…"></textarea>
+    <h3>Как получается? Светофор</h3>
+    <div class="lights" id="lights"></div>
+    <h3>Твой прогресс на этом занятии</h3>
+    <div class="progress">
+      <div class="pbox g"><b id="pG">0</b><span>сама, с первого раза</span></div>
+      <div class="pbox y"><b id="pY">0</b><span>с подсказкой</span></div>
+      <div class="pbox r"><b id="pR">0</b><span>разобрали вместе</span></div>
+    </div>
+    <p id="pNext" class="note"></p>
+
+    <h3>Самостоятельная работа (10–15 минут)</h3>
+    <ul class="hw">
+      <li><b>Учебник:</b> прочитай §15, выпиши свойства водорода, получение, распознавание и применение.</li>
+      <li><b>Тренажёр:</b> уравняй все 5 реакций водорода.</li>
+      <li><b>Тест ниже:</b> 4 вопроса с проверкой.</li>
+      <li><b>Наблюдения:</b> найди дома 4 вещества, в состав которых входит водород, и запиши формулы.</li>
+      <li><b>Звёздочка (по желанию):</b> почему дирижабли сейчас наполняют гелием, а не водородом?</li>
+    </ul>
+    <div id="q-h0"></div><div id="q-h1"></div><div id="q-h2"></div><div id="q-h3"></div>
+
+    <h3>Отчёт для репетитора</h3>
+    <p class="note">Скопируй и пришли в чат вместе со списком веществ и ответом на звёздочку.</p>
+    <pre class="summary" id="summary"></pre>
+    <div class="opts"><button class="btn primary" type="button" id="copyBtn">Скопировать отчёт</button><span id="copyFb" class="note"></span></div>
+  </section>
+</div>
+
+<script>
+var L = {"num": 11, "par": "§15", "title": "Водород", "next": "§16 «Кислоты»", "s1": {"min": "3 минуты", "h": "Привет! Как настрой?", "say": "<p>Привет! Сегодня — самый первый элемент таблицы Менделеева, «номер один» во Вселенной.<\/p>", "riddle": {"id": "riddle", "text": "Загадка: из чего в основном состоят Солнце и звёзды?", "options": [{"t": "Из водорода", "ok": true}, {"t": "Из кислорода", "hint": "Кислород важен для нас на Земле, но в звёздах его мало."}, {"t": "Из железа", "hint": "Железо есть в ядрах звёзд, но его там немного."}], "why": "Да! Водород — самый распространённый элемент во Вселенной: из него на три четверти состоят звёзды. В них водород превращается в гелий — так светит Солнце.", "explain": "Солнце и звёзды в основном состоят из водорода. Это самый распространённый элемент во Вселенной.", "hint": "", "errType": "понятие", "err": ""}}, "s2": {"min": "5 минут", "h": "Разминка: §13–§14", "say": "<p>Вспомним кислород и оксиды. Три вопроса.<\/p>", "qs": [{"id": "r1", "text": "1. Какое вещество — оксид?", "options": [{"t": "H₂O", "ok": true}, {"t": "H₂", "hint": "Это простое вещество."}, {"t": "HCl", "hint": "Здесь нет кислорода."}], "why": "Верно: вода — оксид водорода.", "explain": "H₂O — два элемента, один из них кислород: оксид.", "hint": "Два элемента, один — кислород.", "errType": "понятие", "err": "§14 оксиды"}, {"id": "r2", "text": "2. Как собирают кислород вытеснением воздуха?", "options": [{"t": "Сосуд держат отверстием вверх", "ok": true}, {"t": "Сосуд держат отверстием вниз", "hint": "Кислород тяжелее воздуха."}], "why": "Верно: кислород тяжелее воздуха.", "explain": "Кислород немного тяжелее воздуха и опускается на дно сосуда — сосуд держат отверстием вверх.", "hint": "Кислород тяжелее или легче воздуха?", "errType": "получение газов", "err": "§13 собирание кислорода"}, {"id": "r3", "text": "3. Как называется CO?", "options": [{"t": "Оксид углерода (II)", "ok": true}, {"t": "Оксид углерода (IV)", "hint": "Это CO₂."}, {"t": "Кобальт", "hint": "Кобальт — Co, с маленькой буквой o."}], "why": "Верно — угарный газ.", "explain": "В CO углерод II: оксид углерода (II), угарный газ.", "hint": "Найди валентность углерода.", "errType": "названия оксидов", "err": "§14 названия оксидов"}]}, "s3": {"min": "10 минут", "h": "Новое: водород", "steps": [{"html": "<h3>Шаг 1. Водород — элемент и простое вещество<\/h3>\n<p><b>Водород как элемент<\/b> (H) — порядковый номер 1, самый лёгкий атом. На Земле он входит в состав воды, нефти, природного газа, всех живых организмов.<\/p>\n<p><b>Водород как простое вещество<\/b> (H<sub>2<\/sub>):<\/p>\n<div class=\"def\"><b>Физические свойства водорода:<\/b> газ без цвета, вкуса и запаха, <b>самый лёгкий из газов<\/b> (в 14,5 раза легче воздуха), очень мало растворим в воде.<\/div>", "q": {"id": "n0", "text": "Чем водород отличается от всех остальных газов?", "options": [{"t": "Он самый лёгкий", "ok": true}, {"t": "У него резкий запах", "hint": "У водорода нет запаха."}, {"t": "Он окрашен"}], "why": "Верно: водород — самый лёгкий газ.", "explain": "Водород — самый лёгкий газ, в 14,5 раза легче воздуха. Он бесцветный и без запаха.", "hint": "Вспомни, почему его раньше использовали для воздушных шаров.", "errType": "физические свойства", "err": "свойства водорода"}}, {"html": "<h3>Шаг 2. Получение и распознавание<\/h3>\n<p>В лаборатории водород получают реакцией <b>цинка с соляной кислотой<\/b> (часто в аппарате Киппа):<\/p>\n<p class=\"eq\">Zn + 2HCl → ZnCl<sub>2<\/sub> + H<sub>2<\/sub>↑<\/p>\n<p>Водород легче воздуха — его собирают в сосуд, перевёрнутый <b>отверстием вниз<\/b>, или вытеснением воды.<\/p>\n<p><b>Распознают<\/b> водород так: пробирку с ним подносят к пламени. Чистый водород сгорает с <b>глухим хлопком<\/b>, а смесь водорода с воздухом — с <b>«лающим» хлопком<\/b>. Смесь водорода с кислородом называют <b>гремучим газом<\/b> — она взрывоопасна!<\/p>", "q": {"id": "n1", "text": "Как держать пробирку, собирая водород вытеснением воздуха?", "options": [{"t": "Отверстием вниз", "ok": true}, {"t": "Отверстием вверх", "hint": "Так собирают кислород — он тяжелее воздуха. А водород…"}], "why": "Верно: лёгкий водород поднимается вверх и вытесняет воздух вниз.", "explain": "Водород легче воздуха, поэтому пробирку держат отверстием вниз: газ заполняет её сверху.", "hint": "Водород легче или тяжелее воздуха?", "errType": "получение газов", "err": "собирание водорода"}}, {"html": "<h3>Шаг 3. Химические свойства и применение<\/h3>\n<p>Водород <b>горит<\/b>, и при этом получается вода: 2H<sub>2<\/sub> + O<sub>2<\/sub> → 2H<sub>2<\/sub>O. Он реагирует с серой и хлором: H<sub>2<\/sub> + S → H<sub>2<\/sub>S, H<sub>2<\/sub> + Cl<sub>2<\/sub> → 2HCl.<\/p>\n<p>А ещё водород «отнимает» кислород у оксидов металлов: CuO + H<sub>2<\/sub> → Cu + H<sub>2<\/sub>O. Это реакция замещения.<\/p>\n<p><b>Применение:<\/b> экологичное топливо (при сгорании — только вода!), ракеты, получение аммиака и металлов, производство маргарина.<\/p>", "q": {"id": "n2", "text": "Что образуется при горении водорода?", "options": [{"t": "Вода", "ok": true}, {"t": "Углекислый газ", "hint": "В водороде нет углерода."}, {"t": "Водород не горит", "hint": "Ещё как горит! И даже со взрывом в смеси с кислородом."}], "why": "Верно: поэтому водород называют экологичным топливом.", "explain": "2H₂ + O₂ → 2H₂O: при горении водорода образуется только вода.", "hint": "Водород + кислород → ?", "errType": "химические свойства", "err": "горение водорода"}}]}, "s4": {"min": "8 минут", "h": "Решаем вместе", "widget": {"type": "custom", "name": "balance", "key": "bal1", "gate": true}, "say": "<p>Задание 1 — выше: уравняй реакции водорода. После трёх уравнений откроются вопросы.<\/p>", "qs": [{"id": "p1", "text": "Задание 2. Какой тип реакции Zn + 2HCl → ZnCl₂ + H₂?", "options": [{"t": "замещение", "ok": true}, {"t": "обмен", "hint": "Цинк — простое вещество, а в обмене участвуют только сложные."}, {"t": "соединение"}], "why": "Верно: цинк заместил водород в кислоте.", "explain": "Простое (Zn) + сложное (HCl) → новое сложное (ZnCl₂) + новое простое (H₂): замещение.", "hint": "Есть ли простые вещества слева и справа?", "errType": "типы реакций", "err": "тип реакции получения водорода"}, {"id": "p2", "text": "Задание 3. Почему смесь водорода с кислородом опасна?", "options": [{"t": "Она взрывается при поджигании — это «гремучий газ»", "ok": true}, {"t": "Она ядовита", "hint": "Ни водород, ни кислород не ядовиты."}, {"t": "Она тяжёлая и вытесняет воздух"}], "why": "Верно. Поэтому с водородом работают только в лаборатории и по правилам.", "explain": "Смесь водорода с кислородом (гремучий газ) при поджигании мгновенно сгорает со взрывом.", "hint": "Вспомни, как называют эту смесь.", "errType": "безопасность", "err": "гремучий газ"}, {"id": "p3", "text": "Задание 4. Почему водород — экологичное топливо?", "options": [{"t": "При его горении образуется только вода", "ok": true}, {"t": "Он не горит"}, {"t": "Он самый лёгкий", "hint": "Лёгкость не делает топливо чистым."}], "why": "Верно: никакого дыма и углекислого газа.", "explain": "2H₂ + O₂ → 2H₂O — продукт горения водорода только вода.", "hint": "Что образуется при горении водорода?", "errType": "применение", "err": "водород как топливо"}], "open": {"q": "Задание 5. Объясни своими словами, почему кислород собирают в сосуд отверстием вверх, а водород — отверстием вниз.", "ph": "Кислород…, а водород…", "sample": "Кислород немного тяжелее воздуха и опускается на дно сосуда, поэтому сосуд держат отверстием вверх. Водород намного легче воздуха и поднимается вверх, поэтому сосуд переворачивают отверстием вниз.", "label": "Собирание кислорода и водорода"}}, "s5": {"min": "6 минут", "h": "Сравни: водород и кислород", "say": "<p><b>Цель.<\/b> Не путать два важнейших газа.<\/p><p><b>Что делать.<\/b> Для каждого свойства выбери: водород, кислород или оба.<\/p>", "widget": {"type": "custom", "name": "match", "key": "cmp"}, "q": {"id": "exp", "text": "Что объединяет водород и кислород?", "options": [{"t": "Оба — бесцветные газы без запаха, малорастворимые в воде", "ok": true}, {"t": "Оба поддерживают горение", "hint": "Горение поддерживает только кислород."}, {"t": "Оба легче воздуха", "hint": "Кислород немного тяжелее воздуха."}], "why": "Верно.", "explain": "Общие физические свойства: бесцветные, без запаха, малорастворимые газы. А химически они очень разные.", "hint": "Посмотри на строки, где ответ «оба газа».", "errType": "сравнение газов", "err": "сравнение водорода и кислорода"}, "safety": "<b>Дома: только наблюдения, без опытов с водородом!<\/b>\n<ol>\n<li>С водородом дома не работаем: в смеси с воздухом он взрывается.<\/li>\n<li>Найди дома то, что связано с водородом: вода H<sub>2<\/sub>O, перекись H<sub>2<\/sub>O<sub>2<\/sub>, природный газ CH<sub>4<\/sub> в плите, сахар. Запиши формулы.<\/li>\n<li>Посмотри видео или прочитай про первый в мире автобус на водороде или про дирижабль «Гинденбург» и расскажи, чем водород хорош и чем опасен.<\/li>\n<\/ol>"}, "s6": {"own": {"q": "Расскажи своими словами, как получают и распознают водород.", "ph": "Водород получают…, а распознают…", "label": "Получение и распознавание водорода"}, "lights": ["Я знаю физические свойства водорода", "Я знаю, как получить и распознать водород", "Я записываю реакции водорода"], "hw": ["<b>Учебник:<\/b> прочитай §15, выпиши свойства водорода, получение, распознавание и применение.", "<b>Тренажёр:<\/b> уравняй все 5 реакций водорода.", "<b>Тест ниже:<\/b> 4 вопроса с проверкой.", "<b>Наблюдения:<\/b> найди дома 4 вещества, в состав которых входит водород, и запиши формулы.", "<b>Звёздочка (по желанию):<\/b> почему дирижабли сейчас наполняют гелием, а не водородом?"], "report_note": "Скопируй и пришли в чат вместе со списком веществ и ответом на звёздочку.", "tests": [{"id": "h1", "text": "Тест 1. Самый лёгкий газ — это…", "options": [{"t": "водород", "ok": true}, {"t": "кислород"}, {"t": "азот"}], "why": "Верно.", "explain": "Водород — самый лёгкий газ.", "hint": "Порядковый номер 1.", "errType": "физические свойства", "err": "свойства водорода (тест)"}, {"id": "h2", "text": "Тест 2. Как получают водород в лаборатории?", "options": [{"t": "Zn + 2HCl → ZnCl₂ + H₂", "ok": true}, {"t": "Разложением перманганата калия", "hint": "Так получают кислород."}, {"t": "Горением угля"}], "why": "Верно.", "explain": "Водород в лаборатории получают реакцией цинка с соляной кислотой.", "hint": "Цинк и кислота.", "errType": "получение газов", "err": "получение водорода (тест)"}, {"id": "h3", "text": "Тест 3. Как распознают водород?", "options": [{"t": "По хлопку при поднесении к пламени", "ok": true}, {"t": "Тлеющая лучинка вспыхивает", "hint": "Так распознают кислород."}, {"t": "По запаху"}], "why": "Верно.", "explain": "Водород у пламени сгорает с хлопком. Лучинка вспыхивает в кислороде.", "hint": "Что происходит у пламени?", "errType": "распознавание газов", "err": "распознавание водорода (тест)"}, {"id": "h4", "text": "Тест 4. CuO + H₂ → Cu + H₂O — какой это тип реакции?", "options": [{"t": "замещение", "ok": true}, {"t": "обмен"}, {"t": "разложение"}], "why": "Верно.", "explain": "Простое (H₂) + сложное (CuO) → простое (Cu) + сложное (H₂O): замещение.", "hint": "Есть ли простые вещества?", "errType": "типы реакций", "err": "замещение (тест)"}]}};
+var CUSTOM = {
+  "balance": function(api, mount, onDone){
+  var $=api.$, el=api.el, cfg={"title": "Реакции водорода: уравняй", "eqs": [{"k": "h2o", "left": [["H<sub>2</sub>", {"H": 2}], ["O<sub>2</sub>", {"O": 2}]], "right": [["H<sub>2</sub>O", {"H": 2, "O": 1}]], "ans": [2, 1, 2], "note": "2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O. Водород горит — и получается обычная вода!"}, {"k": "hcl", "left": [["H<sub>2</sub>", {"H": 2}], ["Cl<sub>2</sub>", {"Cl": 2}]], "right": [["HCl", {"H": 1, "Cl": 1}]], "ans": [1, 1, 2], "note": "H<sub>2</sub> + Cl<sub>2</sub> → 2HCl — хлороводород. Его раствор в воде — соляная кислота."}, {"k": "zn", "left": [["Zn", {"Zn": 1}], ["HCl", {"H": 1, "Cl": 1}]], "right": [["ZnCl<sub>2</sub>", {"Zn": 1, "Cl": 2}], ["H<sub>2</sub>", {"H": 2}]], "ans": [1, 2, 1, 1], "note": "Zn + 2HCl → ZnCl<sub>2</sub> + H<sub>2</sub>. Так получают водород в лаборатории. Это реакция замещения."}, {"k": "cuo", "left": [["CuO", {"Cu": 1, "O": 1}], ["H<sub>2</sub>", {"H": 2}]], "right": [["Cu", {"Cu": 1}], ["H<sub>2</sub>O", {"H": 2, "O": 1}]], "ans": [1, 1, 1, 1], "note": "CuO + H<sub>2</sub> → Cu + H<sub>2</sub>O. Водород «отнимает» кислород у оксида меди: чёрный порошок становится красной медью."}, {"k": "h2s", "left": [["H<sub>2</sub>", {"H": 2}], ["S", {"S": 1}]], "right": [["H<sub>2</sub>S", {"H": 2, "S": 1}]], "ans": [1, 1, 1], "note": "H<sub>2</sub> + S → H<sub>2</sub>S — сероводород, газ с запахом тухлых яиц."}]}, box=$(mount), cur=0, coef=[], solved={}, tries={};
+  box.innerHTML='<div class="builder"><h3>'+cfg.title+'</h3><div class="targets"></div><div class="eqrow"></div><div class="atable"></div>'+
+    '<div class="opts"><button class="btn primary" type="button">Проверить</button></div><div></div></div>';
+  var tW=box.querySelector('.targets'), row=box.querySelector('.eqrow'), at=box.querySelector('.atable'), fb=box.querySelector('.builder > div:last-child');
+  cfg.eqs.forEach(function(e,i){var b=el('button','opt','Уравнение '+(i+1)); b.type='button'; b.addEventListener('click',function(){cur=i; reset(); draw()}); tW.appendChild(b)});
+  function sp(){var e=cfg.eqs[cur]; return e.left.concat(e.right)}
+  function reset(){coef=sp().map(function(){return 1}); fb.innerHTML=''; fb.className=''}
+  function count(side){var e=cfg.eqs[cur], off=side==='l'?0:e.left.length, list=side==='l'?e.left:e.right, c={};
+    list.forEach(function(s,i){Object.keys(s[1]).forEach(function(a){c[a]=(c[a]||0)+s[1][a]*coef[off+i]})}); return c}
+  function draw(){
+    tW.querySelectorAll('.opt').forEach(function(b,i){b.classList.toggle('cur',i===cur); b.classList.toggle('built',!!solved[i])});
+    var e=cfg.eqs[cur]; row.innerHTML='';
+    sp().forEach(function(s,i){
+      if(i===e.left.length) row.appendChild(el('span','arrow','→'));
+      else if(i>0) row.appendChild(el('span','plus','+'));
+      var g=el('span','term'), mi=el('button',null,'−'), v=el('b',coef[i]>1?null:'one',String(coef[i])), pl=el('button',null,'+');
+      mi.type=pl.type='button'; mi.setAttribute('aria-label','Уменьшить коэффициент'); pl.setAttribute('aria-label','Увеличить коэффициент');
+      mi.addEventListener('click',function(){if(coef[i]>1){coef[i]--; draw()}}); pl.addEventListener('click',function(){if(coef[i]<8){coef[i]++; draw()}});
+      var f=el('span','formula',s[0]); g.appendChild(mi); g.appendChild(v); g.appendChild(f); g.appendChild(pl); row.appendChild(g);
+    });
+    var l=count('l'), r=count('r'), els=Object.keys(l).concat(Object.keys(r)).filter(function(x,i,a){return a.indexOf(x)===i});
+    at.innerHTML='<table class="vt"><tr><th>Атомы</th><th>Слева</th><th>Справа</th></tr>'+els.map(function(a){var okk=(l[a]||0)===(r[a]||0);
+      return '<tr><td>'+a+'</td><td>'+(l[a]||0)+'</td><td>'+(r[a]||0)+'</td></tr>'.replace('<tr>','<tr class="'+(okk?'eqok':'eqno')+'">')}).join('')+'</table>';
+    at.querySelectorAll('tr').forEach(function(tr,i){ if(i>0){ var c=tr.children; var okk=c[1].textContent===c[2].textContent; tr.className=okk?'eqok':'eqno' } });
+  }
+  box.querySelector('.btn').addEventListener('click',function(){
+    var l=count('l'), r=count('r'), e=cfg.eqs[cur], key='bal'+(cur+1);
+    var bal=Object.keys(l).every(function(a){return l[a]===r[a]}) && Object.keys(r).every(function(a){return l[a]===r[a]});
+    var minimal=coef.join(',')===e.ans.join(',');
+    if(bal && minimal){
+      solved[cur]=1; if(!api.stats[key]) api.stats[key]=tries[cur]?'y':'g';
+      fb.className='fb ok'; fb.innerHTML='<span class="tag">Уравнено</span>'+e.note; api.update(); draw();
+      if(Object.keys(solved).length>=Math.min(3,cfg.eqs.length) && onDone){onDone(); onDone=null}
+      return;
+    }
+    tries[cur]=(tries[cur]||0)+1;
+    if(bal){ fb.className='fb hint'; fb.innerHTML='<span class="tag">Почти</span>Атомов поровну, но коэффициенты можно сократить: возьми наименьшие.'; return }
+    if(tries[cur]>=2){ if(!api.stats[key]){api.stats[key]='r'; api.errs.push('расстановка коэффициентов')}
+      fb.className='fb explain'; fb.innerHTML='<span class="tag">Разберём · коэффициенты</span>'+e.note; }
+    else { fb.className='fb hint'; fb.innerHTML='<span class="tag">Подсказка</span>Смотри на красные строки таблицы: каких атомов не хватает слева или справа? Начни с элемента, у которого больше всего атомов, а кислород и водород уравнивай последними.'; }
+  });
+  api.report(function(){return 'Уравнено уравнений: '+Object.keys(solved).length+' из '+cfg.eqs.length});
+  reset(); draw();
+},
+  "match": function(api, mount, onDone){
+  var $=api.$, el=api.el, cfg={"title": "Водород или кислород?", "note": "Для каждого свойства выбери, к какому газу оно относится. Потом «Проверить».", "options": ["водород", "кислород", "оба газа"], "items": [["Самый лёгкий газ", "водород", "Водород в 14,5 раза легче воздуха."], ["Немного тяжелее воздуха", "кислород", "Поэтому кислород собирают в сосуд отверстием вверх."], ["Без цвета, вкуса и запаха", "оба газа", "Оба газа бесцветные и без запаха."], ["Поддерживает горение", "кислород", "В кислороде лучинка вспыхивает."], ["Сам горит", "водород", "Водород горит, образуя воду."], ["Собирают в сосуд отверстием вниз", "водород", "Лёгкий водород поднимается вверх и вытесняет воздух."], ["Распознают тлеющей лучинкой", "кислород", "Лучинка вспыхивает в кислороде."], ["Распознают по хлопку у пламени", "водород", "Чистый водород сгорает с глухим хлопком."]], "key": "cmp", "hint": "Вспомни: какой газ лёгкий и горит сам, а какой тяжелее воздуха и помогает гореть другим?", "err": "свойства водорода и кислорода", "errType": "сравнение газов", "okText": "Отлично! Теперь ты не перепутаешь эти два газа."}, box=$(mount), sel={}, tries=0;
+  box.innerHTML='<div class="sorter"><h3>'+cfg.title+'</h3><p class="note">'+cfg.note+'</p><div class="mrows"></div>'+
+    '<div class="opts"><button class="btn primary" type="button">Проверить</button></div><div></div></div>';
+  var rows=box.querySelector('.mrows'), fb=box.querySelector('.sorter > div:last-child');
+  api.shuffle(cfg.items).forEach(function(it,ri){
+    var r=el('div','mrow'); r.appendChild(el('div','mq',it[0]));
+    var o=el('div','opts'); r.appendChild(o); r._it=it;
+    cfg.options.forEach(function(opt){
+      var b=el('button','opt',opt); b.type='button';
+      b.addEventListener('click',function(){sel[it[0]]=opt; o.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel','right','wrong')}); b.classList.add('sel')});
+      o.appendChild(b);
+    });
+    rows.appendChild(r);
+  });
+  box.querySelector('.btn').addEventListener('click',function(){
+    var wrong=[], empty=0;
+    rows.querySelectorAll('.mrow').forEach(function(r){
+      var it=r._it, b=[].filter.call(r.querySelectorAll('.opt'),function(x){return x.textContent===sel[it[0]]})[0];
+      if(!sel[it[0]]){empty++; return}
+      r.querySelectorAll('.opt').forEach(function(x){x.classList.remove('right','wrong','sel')});
+      if(sel[it[0]]===it[1]) b.classList.add('right'); else {b.classList.add('wrong'); wrong.push(it)}
+    });
+    if(empty){fb.className='fb hint'; fb.innerHTML='<span class="tag">Не всё</span>Осталось без ответа: '+empty+'.'; return}
+    tries++;
+    if(!wrong.length){
+      if(!api.stats[cfg.key]) api.stats[cfg.key]=tries===1?'g':'y';
+      fb.className='fb ok'; fb.innerHTML='<span class="tag">Всё верно</span>'+cfg.okText; api.update(); if(onDone){onDone(); onDone=null}
+    } else if(tries===1){
+      fb.className='fb hint'; fb.innerHTML='<span class="tag">Подсказка</span>Неверно: '+wrong.length+'. '+cfg.hint+' Исправь и проверь ещё раз.';
+    } else {
+      if(!api.stats[cfg.key]){api.stats[cfg.key]='r'; api.errs.push(cfg.err)}
+      fb.className='fb explain'; fb.innerHTML='<span class="tag">Разберём · '+cfg.errType+'</span>'+wrong.map(function(it){return '<b>'+it[0]+'</b> — '+it[1]+'. '+it[2]}).join('<br>');
+      api.update(); if(onDone){onDone(); onDone=null}
+    }
+  });
+}
+};
+(function(){
+  // Общий «движок» урока. Данные урока — в объекте L (вставляется генератором), свои виджеты — в CUSTOM.
+  var stats = {}, errs = [], mood = null, reportHooks = [];
+  function $(id){return document.getElementById(id)}
+  function el(tag, cls, html){var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e}
+  function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t} return a}
+  function reveal(id){var e=$(id); if(e) e.hidden=false}
+
+  function mcq(mount, q, onDone){
+    var box=el('div','q'); box.appendChild(el('span','qt',q.text));
+    var opts=el('div','opts'); box.appendChild(opts);
+    var fb=el('div'); box.appendChild(fb);
+    var tries=0, done=false;
+    shuffle(q.options).forEach(function(o){
+      var b=el('button','opt',o.t); b.type='button'; if(o.ok) b.dataset.ok='1';
+      b.addEventListener('click',function(){
+        if(done) return;
+        if(o.ok){
+          done=true; b.classList.add('right'); stats[q.id]=tries===0?'g':'y';
+          fb.className='fb ok'; fb.innerHTML='<span class="tag">'+(tries===0?'Верно':'Верно, с подсказкой')+'</span>'+q.why;
+          lock(); update(); if(onDone) onDone();
+        } else {
+          tries++; b.classList.add('wrong'); b.disabled=true;
+          if(tries===1){ fb.className='fb hint'; fb.innerHTML='<span class="tag">Подсказка</span>'+(o.hint||q.hint); }
+          else {
+            done=true; stats[q.id]='r'; if(q.err) errs.push(q.err);
+            fb.className='fb explain'; fb.innerHTML='<span class="tag">Разберём · '+(q.errType||'понятие')+'</span>'+q.explain;
+            var r=opts.querySelector('[data-ok="1"]'); if(r) r.classList.add('right');
+            lock(); update(); if(onDone) onDone();
+          }
+        }
+      });
+      opts.appendChild(b);
+    });
+    function lock(){opts.querySelectorAll('button').forEach(function(x){x.disabled=true})}
+    var m=$(mount); m.innerHTML=''; m.appendChild(box);
+  }
+
+  // цепочка вопросов: следующий показывается после ответа на предыдущий
+  function chain(prefix, qs, onAll){
+    qs.forEach(function(q,i){
+      mcq(prefix+i, q, function(){ if(i+1<qs.length) reveal(prefix+(i+1)); else if(onAll) onAll(); });
+    });
+  }
+
+  // сортировка по двум (или трём) корзинам: нажатие переключает метку по кругу
+  function sorter(mount, w, onDone){
+    var box=$(mount), sel={}, tries=0;
+    box.innerHTML='<div class="sorter"><h3>'+w.title+'</h3><p class="note">'+w.note+'</p><div class="legend">'+
+      w.labels.map(function(l){return '<span>'+l[1]+'</span>'}).join('')+'</div><div class="pool"></div>'+
+      '<div class="opts"><button class="btn primary" type="button">Проверить</button></div><div></div></div>';
+    var pool=box.querySelector('.pool'), btn=box.querySelector('.btn'), fb=box.querySelector('.sorter > div:last-child');
+    var cls=['t','v','t'];
+    shuffle(w.items).forEach(function(it){
+      var c=el('button','chip'); c.type='button';
+      c.innerHTML='<span>'+it[0]+(it[1]?' <small>('+it[1]+')</small>':'')+'</span>'; var lab=el('span','lab','?'); c.appendChild(lab);
+      c.addEventListener('click',function(){
+        var k=w.labels.map(function(l){return l[0]}), cur=sel[it[0]], i=cur==null?0:k.indexOf(cur)+1;
+        sel[it[0]]= i<k.length ? k[i] : null;
+        c.classList.remove('t','v','right','wrong');
+        if(sel[it[0]]!=null){ c.classList.add(cls[k.indexOf(sel[it[0]])]); lab.textContent=w.labels[k.indexOf(sel[it[0]])][2]; } else lab.textContent='?';
+      });
+      c._it=it; pool.appendChild(c);
+    });
+    btn.addEventListener('click',function(){
+      var wrong=[], empty=0;
+      pool.querySelectorAll('.chip').forEach(function(c){
+        var it=c._it; c.classList.remove('right','wrong');
+        if(sel[it[0]]==null){empty++; return}
+        if(sel[it[0]]===it[2]) c.classList.add('right'); else {c.classList.add('wrong'); wrong.push(it[0])}
+      });
+      if(empty){fb.className='fb hint'; fb.innerHTML='<span class="tag">Не всё</span>Осталось без ответа: '+empty+'. Отметь все карточки.'; return}
+      tries++;
+      if(!wrong.length){
+        if(!stats[w.key]) stats[w.key]=tries===1?'g':'y';
+        fb.className='fb ok'; fb.innerHTML='<span class="tag">Всё верно</span>'+w.okText; update(); if(onDone) onDone();
+      } else if(tries===1){
+        fb.className='fb hint'; fb.innerHTML='<span class="tag">Подсказка</span>Ошибки: '+wrong.join(', ')+'. '+w.hint+' Исправь и проверь ещё раз.';
+      } else {
+        if(!stats[w.key]){ stats[w.key]='r'; errs.push(w.err+': '+wrong.join(', ')); }
+        fb.className='fb explain'; fb.innerHTML='<span class="tag">Разберём · '+w.errType+'</span>'+w.explain; update(); if(onDone) onDone();
+      }
+    });
+  }
+
+  // карточки-перевёртыши
+  function cards(mount, w){
+    var box=$(mount), seen={};
+    box.innerHTML='<h3>'+w.title+'</h3><p class="note">'+w.note+'</p><div class="cards"></div><p class="note" aria-live="polite"></p>';
+    var wrap=box.querySelector('.cards'), cnt=box.querySelector('p.note:last-child');
+    w.cards.forEach(function(c,i){
+      var b=el('button','card'); b.type='button'; b.setAttribute('aria-label','Карточка: '+c[0].replace(/<[^>]+>/g,''));
+      b.innerHTML='<div class="in"><div class="f">'+c[0]+'</div><div class="b">'+c[1]+'</div></div>';
+      b.addEventListener('click',function(){b.classList.toggle('flip'); seen[i]=1; cnt.textContent='Перевёрнуто: '+Object.keys(seen).length+' из '+w.cards.length});
+      wrap.appendChild(b);
+    });
+  }
+
+  function widget(mount, w, onDone){
+    if(!w){ if(onDone) onDone(); return }
+    if(w.type==='sorter') sorter(mount, w, onDone);
+    else if(w.type==='cards'){ cards(mount, w); if(onDone) onDone(); }
+    else if(w.type==='custom') CUSTOM[w.name](API, mount, onDone);
+  }
+
+  var API = {stats:stats, errs:errs, $:$, el:el, shuffle:shuffle, reveal:reveal, mcq:mcq, update:function(){update()},
+             report:function(fn){reportHooks.push(fn)}};
+
+  // ---------- 1. Привет ----------
+  var moodBox=$('mood');
+  [1,2,3,4,5].forEach(function(n){
+    var b=el('button','opt',String(n)); b.type='button'; b.setAttribute('aria-label','Настрой '+n);
+    b.addEventListener('click',function(){
+      mood=n; moodBox.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel')}); b.classList.add('sel');
+      var f=$('moodFb'); f.hidden=false;
+      f.textContent = n<=2 ? 'Спасибо, что сказала. Пойдём спокойно и небольшими шагами.' : n===3 ? 'Хорошо, начнём с загадки.' : 'Отлично, тогда сразу загадка!';
+      update();
+    });
+    moodBox.appendChild(b);
+  });
+  mcq('q-riddle', L.s1.riddle);
+
+  // ---------- 2. Разминка ----------
+  chain('q-r', L.s2.qs);
+
+  // ---------- 3. Новое: шаги ----------
+  L.s3.steps.forEach(function(st,i){
+    mcq('q-n'+i, st.q, function(){ if(i+1<L.s3.steps.length){ reveal('step'+(i+1)); reveal('q-n'+(i+1)); } });
+  });
+
+  // ---------- 4. Вместе ----------
+  widget('w4', L.s4.widget, function(){ reveal('q-p0') });
+  chain('q-p', L.s4.qs, function(){ reveal('open1') });
+  $('open1Btn').addEventListener('click',function(){
+    var v=$('open1Txt').value.trim(), fb=$('open1Fb');
+    if(!v){fb.className='fb hint'; fb.innerHTML='<span class="tag">Попробуй сама</span>Сначала напиши свой ответ, потом сравним.'; return}
+    fb.className='fb ok'; fb.innerHTML='<span class="tag">Образец</span>'+L.s4.open.sample+' Проверь, есть ли это в твоём ответе. Репетитор посмотрит его в отчёте.';
+    update();
+  });
+
+  // ---------- 5. Модели / опыт ----------
+  widget('w5', L.s5.widget, function(){ reveal('q-exp') });
+  if(L.s5.q) mcq('q-exp', L.s5.q);
+
+  // ---------- 6. Итог ----------
+  var lights={}, lbox=$('lights');
+  L.s6.lights.forEach(function(s,i){
+    var r=el('div','light-row'); r.appendChild(el('span',null,s));
+    var o=el('div','opts');
+    [['g','получается'],['y','почти'],['r','пока трудно']].forEach(function(c){
+      var b=el('button','opt',c[1]); b.type='button';
+      b.addEventListener('click',function(){lights[i]=c[1]; o.querySelectorAll('.opt').forEach(function(x){x.className='opt'}); b.classList.add('sel-'+c[0]); update()});
+      o.appendChild(b);
+    });
+    r.appendChild(o); lbox.appendChild(r);
+  });
+  L.s6.tests.forEach(function(q,i){ mcq('q-h'+i, q) });
+
+  function ids(list){return list.filter(Boolean).map(function(q){return q.id})}
+  var stageMap={
+    s1:['riddle'], s2:ids(L.s2.qs), s3:L.s3.steps.map(function(s){return s.q.id}),
+    s4:(L.s4.widget&&L.s4.widget.key?[L.s4.widget.key]:[]).concat(ids(L.s4.qs)),
+    s5:(L.s5.widget&&L.s5.widget.key?[L.s5.widget.key]:[]).concat(L.s5.q?[L.s5.q.id]:[]),
+    s6:ids(L.s6.tests)
+  };
+
+  function update(){
+    var g=0,y=0,r=0; Object.keys(stats).forEach(function(k){var v=stats[k]; if(v==='g')g++; else if(v==='y')y++; else r++});
+    $('pG').textContent=g; $('pY').textContent=y; $('pR').textContent=r;
+    $('pNext').textContent = errs.length ? 'Следующий шаг: в разминке следующего занятия повторим — '+errs.join('; ')+'.' : (g+y+r>0 ? 'Пока всё идёт хорошо. Следующее занятие — '+L.next+'.' : '');
+    Object.keys(stageMap).forEach(function(s){var a=document.querySelector('.rail a[data-st="'+s+'"]'); if(stageMap[s].length && stageMap[s].every(function(k){return stats[k]})) a.classList.add('done')});
+    var lines=['Занятие '+L.num+', '+L.par+' «'+L.title+'»','Настрой: '+(mood||'—')+' из 5','Сама: '+g+' · с подсказкой: '+y+' · разобрали: '+r];
+    reportHooks.forEach(function(fn){var s=fn(); if(s) lines.push(s)});
+    L.s6.lights.forEach(function(s,i){lines.push('Светофор — '+s+': '+(lights[i]||'—'))});
+    if(errs.length) lines.push('Повторить: '+errs.join('; '));
+    var ow=$('ownWords').value.trim(); if(ow) lines.push(L.s6.own.label+': '+ow);
+    var o1=$('open1Txt').value.trim(); if(o1) lines.push(L.s4.open.label+': '+o1);
+    $('summary').textContent=lines.join('\n');
+  }
+  ['ownWords','open1Txt'].forEach(function(id){$(id).addEventListener('input',update)});
+  $('copyBtn').addEventListener('click',function(){
+    var t=$('summary').textContent, f=$('copyFb');
+    function selAll(){var r=document.createRange(); r.selectNodeContents($('summary')); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); f.textContent='Текст выделен — скопируй вручную'}
+    try{navigator.clipboard.writeText(t).then(function(){f.textContent='Скопировано'},selAll)}catch(e){selAll()}
+  });
+
+  var left=35*60, iv=null;
+  function draw(){var m=Math.floor(left/60), s=left%60; $('clock').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+  $('timerBtn').addEventListener('click',function(){
+    if(iv){clearInterval(iv); iv=null; this.textContent='Старт'; return}
+    this.textContent='Пауза'; iv=setInterval(function(){ if(left>0){left--; draw()} else {clearInterval(iv); iv=null} },1000);
+  });
+  draw(); update();
+  // внутри Telegram: раскрыть урок на весь экран
+  try{ if(window.Telegram&&Telegram.WebApp){ Telegram.WebApp.ready(); Telegram.WebApp.expand(); } }catch(e){}
+})();
+
+</script>
+</body></html>
