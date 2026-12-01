@@ -123,6 +123,17 @@ pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--lin
 .rule-list{margin:0;padding-left:20px;display:grid;gap:6px}
 .formula{font-family:var(--f-mono)}
 .chip small{font-size:11px;color:var(--muted)}
+.baskets{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.basket{border:2px dashed var(--line);border-radius:12px;padding:8px;min-height:96px;display:grid;align-content:start;gap:6px;background:var(--bg)}
+.basket .bh{font-weight:700;font-size:14px;text-align:center}
+.basket .bin{display:flex;flex-wrap:wrap;gap:6px;min-height:40px}
+.pool{min-height:44px;padding:6px;border-radius:10px}
+.dz.armed{outline:2px dashed var(--accent);outline-offset:2px}
+.dz.over{background:var(--accent-soft);border-color:var(--accent)}
+.chip{touch-action:none;user-select:none;-webkit-user-select:none}
+.chip.picked{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.chip.dragging{opacity:.35}
+.ghostchip{position:fixed;z-index:50;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.25);transform:rotate(-3deg)}
 
 .anim{display:grid;gap:12px;border:1.5px solid var(--line);border-radius:10px;padding:14px}
 .anim .targets{display:flex;flex-wrap:wrap;gap:8px}
@@ -460,6 +471,72 @@ var CUSTOM = {
   };
 })();
 
+/* Интерактивная таблица Менделеева: window.PTable(mountElement, onProgress) — нажимаешь на элемент, видишь карточку. */
+(function(){
+  // № , знак, название, чтение (латинское имя), Ar, период, группа, металл?, факт
+  var D=[
+    [1,'H','водород','«аш» (Hydrogenium)','1',1,1,0,'Самый лёгкий и самый распространённый элемент во Вселенной: из него в основном состоят звёзды. Входит в состав воды.'],
+    [2,'He','гелий','«гелий» (Helium)','4',1,8,0,'Благородный газ: легче воздуха и не горит, поэтому им надувают воздушные шарики. Сначала его нашли на Солнце (Гелиос — Солнце).'],
+    [3,'Li','литий','«литий» (Lithium)','7',2,1,1,'Самый лёгкий металл — плавает даже в керосине. Есть в аккумуляторах телефонов.'],
+    [4,'Be','бериллий','«бериллий» (Beryllium)','9',2,2,1,'Входит в состав драгоценного камня изумруда.'],
+    [5,'B','бор','«бор» (Borum)','11',2,3,0,'Борная кислота есть в аптечке, а из соединений бора делают жаропрочное стекло для посуды.'],
+    [6,'C','углерод','«цэ» (Carboneum)','12',2,4,0,'Алмаз и графит в карандаше — оба из углерода! Он — основа всех живых организмов.'],
+    [7,'N','азот','«эн» (Nitrogenium)','14',2,5,0,'Его в воздухе больше всего — 78 %. Азот входит в состав белков.'],
+    [8,'O','кислород','«о» (Oxygenium)','16',2,6,0,'Самый распространённый элемент земной коры. Простое вещество кислород нужно нам для дыхания.'],
+    [9,'F','фтор','«фтор» (Fluorum)','19',2,7,0,'Самый активный неметалл. Соединения фтора добавляют в зубную пасту, чтобы укрепить эмаль.'],
+    [10,'Ne','неон','«неон» (Neon)','20',2,8,0,'Благородный газ: в стеклянных трубках светится красно-оранжевым — так делали первые светящиеся вывески.'],
+    [11,'Na','натрий','«натрий» (Natrium)','23',3,1,1,'Мягкий металл — режется ножом. Входит в поваренную соль NaCl.'],
+    [12,'Mg','магний','«магний» (Magnesium)','24',3,2,1,'Горит ослепительно белым светом. Есть в хлорофилле — зелёном веществе растений.'],
+    [13,'Al','алюминий','«алюминий» (Aluminium)','27',3,3,1,'Самый распространённый металл земной коры. Из него делают фольгу, банки и самолёты.'],
+    [14,'Si','кремний','«силициум» (Silicium)','28',3,4,0,'Песок — это оксид кремния SiO₂. Из кремния делают микросхемы для компьютеров и телефонов.'],
+    [15,'P','фосфор','«пэ» (Phosphorus)','31',3,5,0,'Есть в наших костях и зубах. Красный фосфор нанесён на коробок спичек.'],
+    [16,'S','сера','«эс» (Sulfur)','32',3,6,0,'Жёлтое вещество, горит синим пламенем. Сера есть в белках — например, в яичном.'],
+    [17,'Cl','хлор','«хлор» (Chlorum)','35,5',3,7,0,'Входит в поваренную соль. Соединениями хлора обеззараживают воду в бассейнах и водопроводе.'],
+    [18,'Ar','аргон','«аргон» (Argon)','40',3,8,0,'Благородный газ, почти 1 % воздуха. Им заполняют лампы накаливания, чтобы нить не сгорала.'],
+    [19,'K','калий','«калий» (Kalium)','39',4,1,1,'Нужен для работы сердца и мышц. Много калия в бананах и кураге.'],
+    [20,'Ca','кальций','«кальций» (Calcium)','40',4,2,1,'Основа костей и зубов. Мел и мрамор — соединения кальция.'],
+    [26,'Fe','железо','«феррум» (Ferrum)','56',4,8,1,'Входит в гемоглобин — вещество крови, которое переносит кислород. Из железа делают сталь.'],
+    [29,'Cu','медь','«купрум» (Cuprum)','64',4,1,1,'Красный металл, отлично проводит ток — из меди делают провода.'],
+    [30,'Zn','цинк','«цинк» (Zincum)','65',4,2,1,'Им покрывают железо, чтобы оно не ржавело, — например, оцинкованные вёдра.'],
+    [35,'Br','бром','«бром» (Bromum)','80',4,7,0,'Одно из двух простых веществ, которые при комнатной температуре жидкие (второе — ртуть). Бурого цвета.'],
+    [47,'Ag','серебро','«аргентум» (Argentum)','108',5,1,1,'Лучше всех проводит ток и тепло. От слова Argentum названа страна Аргентина.'],
+    [53,'I','иод','«иод» (Iodum)','127',5,7,0,'Тёмно-фиолетовые кристаллы. Спиртовой раствор иода — в домашней аптечке.'],
+    [79,'Au','золото','«аурум» (Aurum)','197',6,1,1,'Не ржавеет и не тускнеет тысячи лет — поэтому из него делают украшения.'],
+    [80,'Hg','ртуть','«гидраргирум» (Hydrargyrum)','201',6,2,1,'Единственный жидкий металл. Очень ядовита: разбитый ртутный градусник убирают только взрослые по правилам.']
+  ];
+  var RN=['I','II','III','IV','V','VI','VII','VIII'];
+  window.PTable=function(box, onProgress){
+    var seen={};
+    box.innerHTML='<div class="pt"><div class="ptable" role="group" aria-label="Периоды 1–3"></div>'+
+      '<p class="note">Ещё элементы, которые стоит знать:</p><div class="ptmore"></div><div class="ptcard" aria-live="polite"><p class="note">Нажми на любой элемент — откроется его карточка.</p></div>'+
+      '<p class="note ptcount"></p></div>';
+    var tbl=box.querySelector('.ptable'), more=box.querySelector('.ptmore'), card=box.querySelector('.ptcard'), cnt=box.querySelector('.ptcount');
+    function btn(e, cls){ var b=document.createElement('button'); b.type='button'; b.className=cls+(e[7]?' metal':' nonmetal');
+      b.innerHTML='<span><span class="z">'+e[0]+'</span><b>'+e[1]+'</b><small>'+e[2]+'</small></span>';
+      b.setAttribute('aria-label', e[2]+', '+e[1]); b.addEventListener('click',function(){show(e,b)}); return b }
+    var h=document.createElement('span'); h.className='hd'; tbl.appendChild(h);
+    RN.forEach(function(r){var s=document.createElement('span'); s.className='hd'; s.textContent=r; tbl.appendChild(s)});
+    [1,2,3].forEach(function(p){
+      var pn=document.createElement('span'); pn.className='pn'; pn.textContent=p; tbl.appendChild(pn);
+      for(var g=1; g<=8; g++){ var e=D.filter(function(x){return x[5]===p && x[6]===g && x[0]<=18})[0];
+        if(!e){var em=document.createElement('span'); em.className='cell empty'; tbl.appendChild(em); continue}
+        tbl.appendChild(btn(e,'cell')) }
+    });
+    D.filter(function(x){return x[0]>18}).forEach(function(e){ more.appendChild(btn(e,'cell chipcell')) });
+    function show(e,b){
+      seen[e[0]]=1; box.querySelectorAll('.cell.sel').forEach(function(x){x.classList.remove('sel')}); b.classList.add('sel');
+      card.innerHTML='<div class="ptc"><div class="ptbig '+(e[7]?'metal':'nonmetal')+'"><span class="z">'+e[0]+'</span><b>'+e[1]+'</b><span class="m">'+e[4]+'</span></div>'+
+        '<div class="ptinfo"><h3>'+e[2][0].toUpperCase()+e[2].slice(1)+'</h3><p class="note">Читается: '+e[3]+'</p>'+
+        '<p>'+(e[7]?'🔷 Металл':'🟩 Неметалл')+' · период '+e[5]+', группа '+RN[e[6]-1]+'</p>'+
+        '<p>Порядковый номер <b>'+e[0]+'</b>, относительная атомная масса ≈ <b>'+e[4]+'</b></p></div></div>'+
+        '<p class="ptfact">💡 '+e[8]+'</p>';
+      var n=Object.keys(seen).length; cnt.textContent='Открыто карточек: '+n+' из '+D.length+(n>=10?' — ты настоящий исследователь таблицы! 🔍':'');
+      if(onProgress) onProgress(n, D.length);
+    }
+    return {seen:function(){return Object.keys(seen).length}, total:D.length};
+  };
+})();
+
 (function(){
   // Общий «движок» урока. Данные урока — в объекте L (вставляется генератором), свои виджеты — в CUSTOM.
   var stats = {}, errs = [], mood = null, reportHooks = [];
@@ -506,38 +583,56 @@ var CUSTOM = {
   }
 
   // сортировка по двум (или трём) корзинам: нажатие переключает метку по кругу
+  // сортировка «по корзинам»: перетащи карточку пальцем или нажми карточку, потом корзину
   function sorter(mount, w, onDone){
-    var box=$(mount), sel={}, tries=0;
-    box.innerHTML='<div class="sorter"><h3>'+w.title+'</h3><p class="note">'+w.note+'</p><div class="legend">'+
-      w.labels.map(function(l){return '<span>'+l[1]+'</span>'}).join('')+'</div><div class="pool"></div>'+
-      '<div class="opts"><button class="btn primary" type="button">Проверить</button></div><div></div></div>';
+    var box=$(mount), sel={}, tries=0, picked=null;
+    box.innerHTML='<div class="sorter"><h3>'+w.title+'</h3><p class="note">Перетащи каждую карточку в нужную корзину. Можно и без перетаскивания: нажми карточку, потом корзину.</p>'+
+      '<div class="pool dz" data-k=""></div><div class="baskets">'+
+      w.labels.map(function(l){return '<div class="basket dz" data-k="'+l[0]+'"><div class="bh">'+l[1].replace(/^\S+\s—\s/,'')+'</div><div class="bin"></div></div>'}).join('')+
+      '</div><div class="opts"><button class="btn primary" type="button">Проверить</button></div><div></div></div>';
     var pool=box.querySelector('.pool'), btn=box.querySelector('.btn'), fb=box.querySelector('.sorter > div:last-child');
-    var cls=['t','v','t'];
+    function zoneOf(k){ return k ? box.querySelector('.basket[data-k="'+k+'"] .bin') : pool }
+    function place(c,k){ sel[c._it[0]]=k||null; zoneOf(k).appendChild(c); c.classList.remove('right','wrong','picked'); picked=null;
+      box.querySelectorAll('.dz').forEach(function(z){z.classList.remove('armed')}) }
+    function pick(c){ if(picked===c){ c.classList.remove('picked'); picked=null; box.querySelectorAll('.dz').forEach(function(z){z.classList.remove('armed')}); return }
+      if(picked) picked.classList.remove('picked'); picked=c; c.classList.add('picked'); box.querySelectorAll('.dz').forEach(function(z){z.classList.add('armed')}) }
+    box.querySelectorAll('.dz').forEach(function(z){ z.addEventListener('click',function(ev){ if(picked && !ev.target.closest('.chip')) place(picked, z.dataset.k) }) });
     shuffle(w.items).forEach(function(it){
-      var c=el('button','chip'); c.type='button';
-      c.innerHTML='<span>'+it[0]+(it[1]?' <small>('+it[1]+')</small>':'')+'</span>'; var lab=el('span','lab','?'); c.appendChild(lab);
-      c.addEventListener('click',function(){
-        var k=w.labels.map(function(l){return l[0]}), cur=sel[it[0]], i=cur==null?0:k.indexOf(cur)+1;
-        sel[it[0]]= i<k.length ? k[i] : null;
-        c.classList.remove('t','v','right','wrong');
-        if(sel[it[0]]!=null){ c.classList.add(cls[k.indexOf(sel[it[0]])]); lab.textContent=w.labels[k.indexOf(sel[it[0]])][2]; } else lab.textContent='?';
+      var c=el('button','chip'); c.type='button'; c._it=it;
+      c.innerHTML='<span>'+it[0]+(it[1]?' <small>('+it[1]+')</small>':'')+'</span>';
+      var sx=0, sy=0, drag=null, moved=false;
+      c.addEventListener('pointerdown',function(ev){ sx=ev.clientX; sy=ev.clientY; moved=false; drag=null;
+        c.setPointerCapture && c.setPointerCapture(ev.pointerId) });
+      c.addEventListener('pointermove',function(ev){
+        if(sx===0&&sy===0) return;
+        var dx=ev.clientX-sx, dy=ev.clientY-sy;
+        if(!drag && Math.abs(dx)+Math.abs(dy)>8){ moved=true; drag=c.cloneNode(true); drag.classList.add('ghostchip'); document.body.appendChild(drag); c.classList.add('dragging') }
+        if(drag){ ev.preventDefault(); drag.style.left=(ev.clientX-drag.offsetWidth/2)+'px'; drag.style.top=(ev.clientY-drag.offsetHeight/2)+'px';
+          box.querySelectorAll('.dz').forEach(function(z){ var r=z.getBoundingClientRect(); z.classList.toggle('over', ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom) }) }
       });
-      c._it=it; pool.appendChild(c);
+      function end(ev){
+        if(drag){ var hit=null; box.querySelectorAll('.dz').forEach(function(z){ var r=z.getBoundingClientRect(); if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom) hit=z; z.classList.remove('over') });
+          drag.remove(); drag=null; c.classList.remove('dragging'); if(hit) place(c, hit.dataset.k) }
+        sx=sy=0;
+      }
+      c.addEventListener('pointerup',end); c.addEventListener('pointercancel',end);
+      c.addEventListener('click',function(ev){ ev.stopPropagation(); if(moved){ moved=false; return } pick(c) });
+      pool.appendChild(c);
     });
     btn.addEventListener('click',function(){
       var wrong=[], empty=0;
-      pool.querySelectorAll('.chip').forEach(function(c){
+      box.querySelectorAll('.chip').forEach(function(c){
         var it=c._it; c.classList.remove('right','wrong');
         if(sel[it[0]]==null){empty++; return}
         if(sel[it[0]]===it[2]) c.classList.add('right'); else {c.classList.add('wrong'); wrong.push(it[0])}
       });
-      if(empty){fb.className='fb hint'; fb.innerHTML='<span class="tag">Не всё</span>Осталось без ответа: '+empty+'. Отметь все карточки.'; return}
+      if(empty){fb.className='fb hint'; fb.innerHTML='<span class="tag">Не всё</span>Осталось разложить: '+empty+'.'; return}
       tries++;
       if(!wrong.length){
         if(!stats[w.key]) stats[w.key]=tries===1?'g':'y';
         fb.className='fb ok'; fb.innerHTML='<span class="tag">Всё верно</span>'+w.okText; update(); if(onDone) onDone();
       } else if(tries===1){
-        fb.className='fb hint'; fb.innerHTML='<span class="tag">Подсказка</span>Ошибки: '+wrong.join(', ')+'. '+w.hint+' Исправь и проверь ещё раз.';
+        fb.className='fb hint'; fb.innerHTML='<span class="tag">Подсказка</span>Не на месте: '+wrong.join(', ')+'. '+w.hint+' Переложи и проверь ещё раз.';
       } else {
         if(!stats[w.key]){ stats[w.key]='r'; errs.push(w.err+': '+wrong.join(', ')); }
         fb.className='fb explain'; fb.innerHTML='<span class="tag">Разберём · '+w.errType+'</span>'+w.explain; update(); if(onDone) onDone();
