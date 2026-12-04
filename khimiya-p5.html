@@ -306,9 +306,10 @@ pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--lin
     <div id="q-h1"></div><div id="q-h2"></div><div id="q-h3"></div><div id="q-h4"></div>
 
     <h3>Отчёт для репетитора</h3>
-    <p class="note">Скопируй и пришли в чат вместе с фото моделей и ответом на звёздочку.</p>
+    <p class="note">Закончила урок? Нажми «📤 Отправить отчёт» — он сам уйдёт репетитору, и начнётся самостоятельная. Фото моделей и ответ на звёздочку присылай в чат.</p>
     <pre class="summary" id="summary"></pre>
-    <div class="opts"><button class="btn primary" type="button" id="copyBtn">Скопировать отчёт</button><span id="copyFb" class="note"></span></div>
+    <div class="opts"><button class="btn primary" type="button" id="sendBtn">📤 Отправить отчёт и перейти к самостоятельной</button></div>
+    <div class="opts"><button class="btn" type="button" id="copyBtn">Скопировать отчёт</button><span id="copyFb" class="note"></span></div>
   </section>
 </div>
 
@@ -389,6 +390,48 @@ pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--lin
     play.addEventListener('click',go); reset.addEventListener('click',draw);
     draw();
     return {watched:function(){return Object.keys(watched).length}, total:cfg.reactions.length};
+  };
+})();
+
+</script>
+<script>
+/* Автоотчёт урока: считает время по этапам и отправляет отчёт боту.
+   LessonReport.send(payload, fbElement) — payload: {l, m, a, e, li, ow, o1}; время добавляется само.
+   Открыт кнопкой клавиатуры бота  → Telegram.WebApp.sendData (полный отчёт, окно закрывается).
+   Открыт иначе (кнопка в сообщении, браузер) → короткая ссылка t.me/<бот>?start=r_… (итоги). */
+(function(){
+  var BOT='himiya8_repetitor_bot', t0=Date.now(), st={}, cur=null, last=Date.now();
+  function tick(){ var now=Date.now(); if(cur && document.visibilityState==='visible' && now-last<5000) st[cur]=(st[cur]||0)+(now-last)/1000; last=now }
+  function detect(){
+    var best=null, secs=document.querySelectorAll('section.stage');
+    for(var i=0;i<secs.length;i++){ if(secs[i].getBoundingClientRect().top < window.innerHeight*0.45) best=secs[i].id }
+    if(!best && secs.length) best=secs[0].id;
+    if(best!==cur){ tick(); cur=best }
+  }
+  setInterval(function(){ detect(); tick() }, 1000);
+  window.addEventListener('scroll', detect, {passive:true});
+  document.addEventListener('visibilitychange', function(){ last=Date.now() });
+  function stageTimes(){ tick(); var o={}; for(var k in st) o[k]=Math.round(st[k]); return o }
+  function counts(a){ var g=0,y=0,r=0; for(var k in a){ if(a[k]==='g')g++; else if(a[k]==='y')y++; else r++ } return [g,y,r] }
+  function cut(s,n){ s=(s||'').trim(); return s.length>n? s.slice(0,n)+'…' : s }
+  window.LessonReport={
+    stageTimes: stageTimes,
+    send: function(p, fb){
+      var TG=window.Telegram && Telegram.WebApp;
+      p.v=1; p.tt=Math.round((Date.now()-t0)/1000); p.st=stageTimes();
+      p.ow=cut(p.ow,280); p.o1=cut(p.o1,280); p.e=(p.e||[]).slice(0,8).map(function(x){return cut(x,60)});
+      var json=JSON.stringify(p);
+      while(json.length>3800 && p.e.length){ p.e.pop(); json=JSON.stringify(p) }
+      if(json.length>3800){ p.ow=cut(p.ow,80); p.o1=cut(p.o1,80); json=JSON.stringify(p) }
+      var c=counts(p.a||{}), short='r_'+p.l+'_'+c[0]+'_'+c[1]+'_'+c[2]+'_'+Math.round(p.tt/60)+'_'+(p.m||0);
+      try{
+        if(TG && TG.initData && !(TG.initDataUnsafe && TG.initDataUnsafe.query_id)){ TG.sendData(json); return }
+        var link='https://t.me/'+BOT+'?start='+short;
+        if(TG && TG.initData && TG.openTelegramLink){ TG.openTelegramLink(link); return }
+        if(fb){ fb.innerHTML='Открываю Telegram… Если не открылся, скопируй отчёт кнопкой «Скопировать отчёт» и пришли боту.' }
+        window.location.href=link;
+      }catch(e){ if(fb) fb.textContent='Не получилось отправить автоматически — скопируй отчёт и пришли боту.' }
+    }
   };
 })();
 
@@ -638,6 +681,10 @@ pre.summary{white-space:pre-wrap;background:var(--bg);border:1px solid var(--lin
     $('summary').textContent=lines.join('\n');
   }
   ['ownWords','open1Txt'].forEach(function(id){$(id).addEventListener('input',update)});
+  $('sendBtn').addEventListener('click',function(){
+    var li=lightsList.map(function(t,i){return lights[i]||'—'});
+    LessonReport.send({l:'p5', m:mood||0, a:stats, e:errs, li:li, ow:$('ownWords').value, o1:$('open1Txt').value}, $('copyFb'));
+  });
   $('copyBtn').addEventListener('click',function(){
     var t=$('summary').textContent, f=$('copyFb');
     function selAll(){var r=document.createRange(); r.selectNodeContents($('summary')); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); f.textContent='Текст выделен — скопируй вручную'}
